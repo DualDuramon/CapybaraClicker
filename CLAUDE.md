@@ -67,6 +67,7 @@ Unity에서 더 지키는 것:
 - 인스펙터로 내보낼 필드는 `[SerializeField] private _camelCase`로 쓴다. public 필드를 쓰지 않는다.
 - `Awake`, `Update` 같은 Unity 메서드에도 `private`을 적는다.
 - 싱글톤이 필요한 MonoBehaviour는 `_instance`, `Instance`, 중복 파괴 로직을 직접 쓰지 말고 `SingletonBehaviour<T>`(`Assets/01_Scripts/Common/SingletonBehaviour.cs`)를 상속한다(예: `GameManager : SingletonBehaviour<GameManager>`). `Awake`를 override해야 하면 `protected override void Awake()`에서 `base.Awake()`를 먼저 호출한다.
+- 매니저는 UI를 모른다. `GameManager` 같은 매니저는 `TextMeshProUGUI` 등 UI 타입을 필드로 들거나 UI 클래스를 참조하지 않는다. 의존은 UI → 매니저 한 방향으로만 둔다. 데이터가 바뀌면 매니저가 `event Action`(예: `OnCurrencyChanged`)을 일으키고, UI가 구독해서 그때만 Refresh한다(옵저버 패턴). UI는 `Update`에서 매 프레임 Refresh하지 않고, `Start`에서 구독하고 `OnDestroy`에서 해제한다.
 - 코드에 한국어 주석을 단다. 클래스 위에 무엇을 하는 클래스인지 한 줄, 메서드 안에는 단계마다 한 줄을 적는다.
 
 함수를 나눌 때:
