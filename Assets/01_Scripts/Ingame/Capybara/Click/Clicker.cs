@@ -27,10 +27,10 @@ public class Clicker : MonoBehaviour
         Collider2D hitCollider = Physics2D.OverlapPoint(worldPosition);
         if (hitCollider == null) return;
 
-        //capy바라 감지 및 때리기
+        //capy바라 감지 및 GameManager의 클릭 파워만큼 때리기
         if (hitCollider.TryGetComponent(out Capybara capybara))
         {
-            capybara.Hit(1);
+            capybara.Hit(GameManager.Instance.ClickPower);
         }
     }
 }
