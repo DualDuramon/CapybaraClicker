@@ -1,0 +1,22 @@
+#!/bin/sh
+. "$(dirname "$0")/_/husky.sh"
+
+# 커밋 메시지 첫 줄이 "type: 내용" 형식인지 검사한다.
+# $1 = git이 넘겨주는 커밋 메시지 파일 경로
+
+# 주석(#) 줄과 빈 줄을 건너뛴 첫 줄
+first_line=$(grep -v '^#' "$1" | grep -m1 -v '^[[:space:]]*$')
+
+# git이 자동으로 만드는 메시지는 통과시킨다.
+case "$first_line" in
+  "Merge "*|"Revert "*|"fixup! "*|"squash! "*) exit 0 ;;
+esac
+
+if ! printf '%s\n' "$first_line" | grep -Eq '^(feat|fix|refactor|asset|docs|test|chore): .+'; then
+  echo "커밋 메시지 형식이 올바르지 않습니다." >&2
+  echo "  입력: $first_line" >&2
+  echo "  형식: <type>: <내용>" >&2
+  echo "  type: feat | fix | refactor | asset | docs | test | chore" >&2
+  echo "  예)   feat: 카피바라 클릭 구현" >&2
+  exit 1
+fi
