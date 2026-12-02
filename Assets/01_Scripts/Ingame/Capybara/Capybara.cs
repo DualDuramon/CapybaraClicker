@@ -11,6 +11,13 @@ public class Capybara : MonoBehaviour
 
     public void Hit(double damage)
     {
+        //맞았음을 로그로 남긴다.
         Debug.Log($"카피바라 hitted, damage : {damage}");
+
+        //때린 대미지만큼 골드를 얻는다. 잘못된 값이면 경고만 남긴다.
+        if (!GameManager.Instance.TryAddGold(damage))
+        {
+            Debug.LogWarning($"골드를 더하지 못했다. damage : {damage}");
+        }
     }
 }
