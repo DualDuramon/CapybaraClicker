@@ -4,8 +4,12 @@ using UnityEngine;
 public class Capybara : MonoBehaviour
 {
     [Header("피격 연출")]
-    [SerializeField] private ScaleFeedback _scaleFeedback;
-    [SerializeField] private FlashFeedback _flashFeedback;
+    private IFeedback[] _hitFeedbacks;
+
+    private void Awake()
+    {
+        _hitFeedbacks = GetComponentsInChildren<IFeedback>();
+    }
 
     public void Hit(double damage)
     {
@@ -15,8 +19,9 @@ public class Capybara : MonoBehaviour
             Debug.LogWarning($"골드를 더하지 못했다. damage : {damage}");
         }
 
-        //움찔과 번쩍임 연출을 재생한다.
-        _scaleFeedback.Play();
-        _flashFeedback.Play();
+        foreach (IFeedback feedback in _hitFeedbacks)
+        {
+            feedback.Play();
+        }
     }
 }

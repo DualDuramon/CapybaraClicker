@@ -2,7 +2,7 @@ using DG.Tweening;
 using UnityEngine;
 
 // 맞았을 때 스프라이트가 번쩍이는(flash) 연출을 재생하는 클래스
-public class FlashFeedback : MonoBehaviour
+public class FlashFeedback : MonoBehaviour, IFeedback
 {
     [Header("대상")]
     [SerializeField] private SpriteRenderer _renderer;

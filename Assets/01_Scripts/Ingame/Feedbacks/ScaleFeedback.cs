@@ -2,7 +2,7 @@ using DG.Tweening;
 using UnityEngine;
 
 // 맞았을 때 대상이 움찔(DOPunchScale)하는 연출을 재생하는 클래스
-public class ScaleFeedback : MonoBehaviour
+public class ScaleFeedback : MonoBehaviour, IFeedback
 {
     [Header("대상")]
     [SerializeField] private Transform _target;
