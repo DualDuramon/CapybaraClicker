@@ -34,8 +34,9 @@ public class DamageFloaterFeedback : MonoBehaviour, IFeedback
             Random.Range(-_offsetRangeY, _offsetRangeY));
         ClickInfo offsetInfo = new ClickInfo(info.Damage, info.HitPosition + offset, info.ClickType);
 
-        // 프리팹을 만들고 offset이 적용된 클릭 정보로 숫자를 띄운다
-        DamageFloater floater = Instantiate(_damageFloaterPrefab);
+        // Floater 풀에서 꺼내고(매니저가 없으면 생성) offset이 적용된 클릭 정보로 숫자를 띄운다. 위치는 Show에서 잡는다
+        Transform prefabTransform = _damageFloaterPrefab.transform;
+        DamageFloater floater = ObjectSpawnManager.SpawnOrInstantiate(_damageFloaterPrefab, prefabTransform.position, prefabTransform.rotation, SpawnCategory.Floater);
         floater.Show(offsetInfo);
     }
 }

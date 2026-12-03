@@ -2,8 +2,8 @@ using DG.Tweening;
 using TMPro;
 using UnityEngine;
 
-// 맞은 위치에 대미지 숫자를 띄워 튀어나오고, 떠오르고, 흐려진 뒤 스스로 사라지는 클래스
-public class DamageFloater : MonoBehaviour
+// 맞은 위치에 대미지 숫자를 띄워 튀어나오고, 떠오르고, 흐려진 뒤 풀로 돌아가는 클래스
+public class DamageFloater : MonoBehaviour, ISpawnable
 {
     [Header("글자")]
     [SerializeField] private TextMeshPro _text;
@@ -36,13 +36,25 @@ public class DamageFloater : MonoBehaviour
         _sequence?.Kill();
     }
 
+    public void OnSpawned()
+    {
+        // 상태 초기화는 Show에서 한다
+    }
+
+    public void OnDespawned()
+    {
+        // 풀로 돌아갈 때 남은 트윈을 끊는다
+        _sequence?.Kill();
+        _sequence = null;
+    }
+
     public void Show(ClickInfo clickInfo)
     {
-        // 글자 칸이 비어 있으면 이유를 남기고 띄우지 않는다. 남아 쌓이지 않게 지운다
+        // 글자 칸이 비어 있으면 이유를 남기고 띄우지 않는다. 남아 쌓이지 않게 풀로 돌려보낸다
         if (_text == null)
         {
             Debug.LogError("DamageText(TextMeshPro) 칸이 비어 있다.", this);
-            Destroy(gameObject);
+            ObjectSpawnManager.DespawnOrDestroy(gameObject);
             return;
         }
 
@@ -68,7 +80,11 @@ public class DamageFloater : MonoBehaviour
         _sequence.Insert(0f, transform.DOMoveY(clickInfo.HitPosition.y + _riseDistance, _riseDuration));
         _sequence.Insert(_fadeStartTime, DOTween.ToAlpha(() => _text.color, value => _text.color = value, 0f, _fadeDuration));
 
-        // 연출이 끝나면 오브젝트를 지운다
-        _sequence.OnComplete(() => Destroy(gameObject));
+        // 연출이 끝나면 풀로 돌려보낸다(매니저가 없으면 지운다)
+        _sequence.OnComplete(() =>
+        {
+            _sequence = null;
+            ObjectSpawnManager.DespawnOrDestroy(gameObject);
+        });
     }
 }

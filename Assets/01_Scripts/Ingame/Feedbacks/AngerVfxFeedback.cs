@@ -38,8 +38,8 @@ public class AngerVfxFeedback : MonoBehaviour, IFeedback
             return;
         }
 
-        // 이미 띄운 이펙트가 남아 있으면 새로 띄우지 않는다
-        if (_currentVfx != null)
+        // 이미 띄운 이펙트가 재생 중이면 새로 띄우지 않는다. 풀링된 인스턴스는 파괴되지 않으므로 재생 여부로 본다
+        if (_currentVfx != null && _currentVfx.IsPlaying)
         {
             return;
         }
@@ -50,9 +50,9 @@ public class AngerVfxFeedback : MonoBehaviour, IFeedback
             return;
         }
 
-        // Anchor 위치에 프리팹을 만들고 연출을 시작시킨다. z는 프리팹의 값을 유지한다
+        // Anchor 위치에 Vfx 풀에서 꺼내고(매니저가 없으면 생성) 연출을 시작시킨다. z는 프리팹의 값을 유지한다
         Vector3 spawnPosition = new Vector3(_anchor.position.x, _anchor.position.y, _angerVfxPrefab.transform.position.z);
-        _currentVfx = Instantiate(_angerVfxPrefab, spawnPosition, _angerVfxPrefab.transform.rotation);
+        _currentVfx = ObjectSpawnManager.SpawnOrInstantiate(_angerVfxPrefab, spawnPosition, _angerVfxPrefab.transform.rotation, SpawnCategory.Vfx);
         _currentVfx.Show();
     }
 }
