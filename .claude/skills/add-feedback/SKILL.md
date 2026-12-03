@@ -34,7 +34,7 @@ description: IFeedback을 구현하는 새 피드백(연출) 컴포넌트를 하
 - 조절값은 기본값을 둔 `[SerializeField] private` 필드로 둔다. 고정된 참조는 `Awake`에서 한 번 찾아 둔다(`GetComponent`, `Camera.main` 등). `Awake`에는 `private`을 적는다.
 - 같은 대상에 Tween을 다시 시작할 때는 먼저 이전 Tween을 끊고(`DOKill`), `Awake`에서 기억해 둔 기준값(원래 크기, 색, 위치 등)으로 되돌린 뒤 시작한다.
 - 필수 참조가 비어 있으면 조용히 건너뛰지 않는다. `Awake`에서 `Debug.LogError`로 어느 칸이 비었는지 `this`와 함께 알리고, `Play`는 비어 있는 채로 진행하지 않고 빠져나온다.
-- 새 오브젝트를 띄우는 연출(예: 대미지 숫자)은 프리팹을 `[SerializeField]`로 받아 `Instantiate`한다. 오브젝트 풀링은 만들지 않는다. UI는 코드로 새로 만들지 않는다.
+- 새 오브젝트를 띄우는 연출(예: 대미지 숫자)은 프리팹을 `[SerializeField]`로 받아 `ObjectSpawnManager.SpawnOrInstantiate`로 꺼낸다(매니저가 없으면 `Instantiate`로 대신한다). 풀링 규칙은 `.claude/rules/ingame.md`를 따르고 새 풀링 코드는 만들지 않는다. UI는 코드로 새로 만들지 않는다.
 - 스타일은 CLAUDE.md를 따른다: 클래스 위에 한국어 한 줄 주석, 메서드 안에는 단계마다 한 줄 주석, private 필드 `_camelCase`, 중괄호는 새 줄, 공백 4칸.
 - 씬과 프리팹은 건드리지 않는다. 컴포넌트를 붙이고 칸을 연결하는 일은 사용자가 Unity Editor에서 한다.
 
