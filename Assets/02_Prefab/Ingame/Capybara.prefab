@@ -159,6 +159,7 @@ GameObject:
   - component: {fileID: 182053324984472237}
   - component: {fileID: 6029854619552698038}
   - component: {fileID: 9127215356714959579}
+  - component: {fileID: -1940025665857077065}
   m_Layer: 0
   m_Name: Capybara
   m_TagString: Untagged
@@ -240,5 +241,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e1b581bbed7dc6b4690e14b5f7463c4d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Capybara
-  _scaleFeedback: {fileID: 6213541156137918025}
-  _flashFeedback: {fileID: 7874840963875922890}
+  _hitFeedback: {fileID: -1940025665857077065}
+--- !u!114 &-1940025665857077065
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5172437073193110396}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5aaf6660379421e45a9724d93cbfa72c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FeedbackContainer

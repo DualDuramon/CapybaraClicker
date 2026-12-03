@@ -26,7 +26,7 @@ public class ScaleFeedback : MonoBehaviour, IFeedback
         _originalScale = _target.localScale;
     }
 
-    public void Play()
+    public void Play(ClickInfo info)
     {
         // 재생 중이던 트윈을 끊고 크기를 원래대로 되돌린다
         _target.DOKill();

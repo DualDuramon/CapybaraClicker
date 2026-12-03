@@ -23,7 +23,7 @@ public class FlashFeedback : MonoBehaviour, IFeedback
         _originalColor = _renderer.color;
     }
 
-    public void Play()
+    public void Play(ClickInfo info)
     {
         // 재생 중이던 트윈을 끊는다
         _renderer.DOKill();

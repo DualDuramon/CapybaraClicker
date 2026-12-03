@@ -4,24 +4,17 @@ using UnityEngine;
 public class Capybara : MonoBehaviour
 {
     [Header("피격 연출")]
-    private IFeedback[] _hitFeedbacks;
+    [SerializeField] private FeedbackContainer _hitFeedback;
 
-    private void Awake()
-    {
-        _hitFeedbacks = GetComponentsInChildren<IFeedback>();
-    }
-
-    public void Hit(double damage)
+    public void Hit(ClickInfo info)
     {
         //때린 대미지만큼 골드를 얻는다. 잘못된 값이면 경고만 남긴다.
-        if (!GameManager.Instance.TryAddGold(damage))
+        if (!GameManager.Instance.TryAddGold(info.Damage))
         {
-            Debug.LogWarning($"골드를 더하지 못했다. damage : {damage}");
+            Debug.LogWarning($"골드를 더하지 못했다. damage : {info.Damage}");
         }
 
-        foreach (IFeedback feedback in _hitFeedbacks)
-        {
-            feedback.Play();
-        }
+        //클릭 정보를 넘겨 피격 연출을 재생한다.
+        _hitFeedback.Play(info);
     }
 }
