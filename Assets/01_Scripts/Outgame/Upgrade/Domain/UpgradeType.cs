@@ -5,5 +5,7 @@ public enum UpgradeType
     ClickPercent,
     AutoFlat,
     AutoPercent,
-    AllPercent
+    AllPercent,
+
+    Length
 }

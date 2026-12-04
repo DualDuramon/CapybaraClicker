@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// 업그레이드 다섯 종류의 현재 상태(레벨)를 들고 있는 매니저. 기획 값은 테이블에서 읽고 레벨은 저장소로 저장하며, 재화는 다루지 않는다.
+// 업그레이드 다섯 종류의 현재 상태(레벨)를 들고 있는 매니저. 기획 값은 테이블에서 읽고 레벨은 저장소로 저장하며, 재화는 다루지 않는다. 클릭·자동 파워도 여기서 계산한다.
 public class UpgradeManager : SingletonBehaviour<UpgradeManager>
 {
     [SerializeField] private UpgradeSpecTableSO _specTable;
@@ -13,7 +13,19 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
     private IUpgradeRepository _repository;
 
     // 업그레이드 레벨이 오르면 알린다. UI는 이 이벤트를 구독하고, 매니저는 UI를 모른다.
-    public event Action OnUpgradeChanged;
+    public event Action<Upgrade> OnUpgradeChanged;
+
+    // 클릭 한 번의 파워. 저장해 두지 않고 읽을 때마다 현재 레벨의 효과로 계산한다.
+    public double ClickPower =>
+        (1 + Get(UpgradeType.ClickFlat).Effect)
+        * (1 + Get(UpgradeType.ClickPercent).Effect / 100)
+        * (1 + Get(UpgradeType.AllPercent).Effect / 100);
+
+    // 오리 자동 공격 한 번의 파워. 저장해 두지 않고 읽을 때마다 현재 레벨의 효과로 계산한다.
+    public double AutoPower =>
+        (1 + Get(UpgradeType.AutoFlat).Effect)
+        * (1 + Get(UpgradeType.AutoPercent).Effect / 100)
+        * (1 + Get(UpgradeType.AllPercent).Effect / 100);
 
     protected override void Awake()
     {
@@ -38,15 +50,21 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
         List<UpgradeType> duplicated = new List<UpgradeType>();
         foreach (UpgradeSpec spec in _specTable.Specs)
         {
+            // 정의되지 않은 값이나 개수용 Length는 업그레이드 종류가 아니다.
+            if (spec.Type < 0 || spec.Type >= UpgradeType.Length)
+            {
+                throw new InvalidOperationException($"UpgradeSpecTable에 유효하지 않은 업그레이드 종류가 있습니다: {spec.Type}");
+            }
+
             if (!_upgrades.TryAdd(spec.Type, _repository.Load(spec)))
             {
                 duplicated.Add(spec.Type);
             }
         }
 
-        // 다섯 종류 중 테이블에 없는 것을 모은다.
+        // 다섯 종류 중 테이블에 없는 것을 모은다. 개수용 Length는 종류가 아니므로 제외한다.
         List<UpgradeType> missing = new List<UpgradeType>();
-        foreach (UpgradeType type in Enum.GetValues(typeof(UpgradeType)))
+        for (UpgradeType type = 0; type < UpgradeType.Length; type++)
         {
             if (!_upgrades.ContainsKey(type))
             {
@@ -79,7 +97,7 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
         _repository.Save(upgrade);
 
         // 바뀐 것을 UI에 알린다.
-        OnUpgradeChanged?.Invoke();
+        OnUpgradeChanged?.Invoke(upgrade);
         return true;
     }
 }
