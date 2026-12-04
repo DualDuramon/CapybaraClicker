@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\skku\\OneDrive\\문서\\GitHub\\CapybaraClicker\\.archify\\architecture-ingame-flow-20261203-135339\\candidate.json",
+    "sha256": "b06e80cc3aeef5f1d72ae3d42217551f1f02ca39480263f536a8761d5ba8e230",
+    "bytes": 10774
+  },
+  "artifact": {
+    "path": "C:\\Users\\skku\\OneDrive\\문서\\GitHub\\CapybaraClicker\\.archify\\architecture-ingame-flow-20261203-135339\\ingame-flow.html",
+    "sha256": "179ca122b2bddad84fd74647b35d4bd5f77fbfdf578a7fb3a969760c85f7d72b",
+    "bytes": 978296
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\skku\\OneDrive\\문서\\GitHub\\CapybaraClicker\\.archify\\architecture-ingame-flow-20261203-135339\\ingame-flow.finalize.json",
+    "summaryReceipt": "C:\\Users\\skku\\OneDrive\\문서\\GitHub\\CapybaraClicker\\.archify\\architecture-ingame-flow-20261203-135339\\ingame-flow.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\skku\\OneDrive\\문서\\GitHub\\CapybaraClicker\\.archify\\architecture-ingame-flow-20261203-135339\\ingame-flow.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "10811f0d25c3df3ac4a21db4f085a9d0cf84700c",
+    "count": 15
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.4",
+    "availableVersion": "3.3.4",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-03T04:55:08.518Z",
+    "source": "network",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 3820,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}
