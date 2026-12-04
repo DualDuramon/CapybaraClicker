@@ -45,7 +45,7 @@ public class UI_UpgradeItem : MonoBehaviour
         Refresh(UpgradeManager.Instance.Get(_upgradeType));
     }
 
-    private void Refresh(Upgrade upgrade)
+    private void Refresh(IReadOnlyUpgrade upgrade)
     {
         // 다른 종류의 업그레이드가 바뀐 알림이면 이 아이템은 그릴 것이 없다.
         if (upgrade.Type != _upgradeType)

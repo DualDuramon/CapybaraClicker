@@ -6,7 +6,7 @@ public class PurchaseUpgradeUseCase
     //실행가능 여부
     public bool CanExecute(UpgradeType type)
     {
-        Upgrade upgrade = UpgradeManager.Instance.Get(type);
+        IReadOnlyUpgrade upgrade = UpgradeManager.Instance.Get(type);
         if (upgrade.IsMaxLevel) return false;
 
         Currency cost = upgrade.Cost;

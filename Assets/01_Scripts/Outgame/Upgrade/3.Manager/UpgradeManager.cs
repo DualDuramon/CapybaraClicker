@@ -13,7 +13,7 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
     private IUpgradeRepository _repository;
 
     // 업그레이드 레벨이 오르면 알린다. UI는 이 이벤트를 구독하고, 매니저는 UI를 모른다.
-    public event Action<Upgrade> OnUpgradeChanged;
+    public event Action<IReadOnlyUpgrade> OnUpgradeChanged;
 
     // 클릭 한 번의 파워. 저장해 두지 않고 읽을 때마다 현재 레벨의 효과로 계산한다.
     public double ClickPower =>
@@ -80,14 +80,14 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
         }
     }
 
-    // 종류로 Upgrade를 돌려준다.
-    public Upgrade Get(UpgradeType type) => _upgrades[type];
+    // 종류로 읽기 전용 업그레이드를 돌려준다. 레벨은 TryLevelUp으로만 올릴 수 있다.
+    public IReadOnlyUpgrade Get(UpgradeType type) => _upgrades[type];
 
     // 그 종류의 레벨을 하나 올린다. 최대 레벨이면 false를 돌려주고 알리지 않는다.
     public bool TryLevelUp(UpgradeType type)
     {
         // 레벨을 올리지 못하면 바뀐 게 없으므로 저장하지도 알리지도 않는다.
-        Upgrade upgrade = Get(type);
+        Upgrade upgrade = _upgrades[type];
         if (!upgrade.TryLevelUp())
         {
             return false;
