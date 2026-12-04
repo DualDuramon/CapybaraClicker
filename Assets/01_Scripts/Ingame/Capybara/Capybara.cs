@@ -9,7 +9,7 @@ public class Capybara : MonoBehaviour
     public void Hit(ClickInfo info)
     {
         //때린 대미지만큼 골드를 얻는다. 잘못된 값이면 경고만 남긴다.
-        if (!GameManager.Instance.TryAddGold(info.Damage))
+        if (!CurrencyManager.Instance.TryAddGold(info.Damage))
         {
             Debug.LogWarning($"골드를 더하지 못했다. damage : {info.Damage}");
         }
