@@ -57,4 +57,23 @@ public class CurrencyManager : SingletonBehaviour<CurrencyManager>
         OnCurrencyChanged?.Invoke();
         return true;
     }
+
+    //재화 차감 범용 함수. 잔액이 모자라면 아무것도 바꾸지 않고 false를 돌려준다.
+    public bool TrySpend(Currency cost)
+    {
+        //같은 종류의 잔액보다 비용이 크면 모자라므로 차감하지 않는다. Currency는 만들 때 값이 검증돼 있다.
+        int index = (int)cost.Type;
+        if (_balances[index].CompareTo(cost) < 0)
+        {
+            return false;
+        }
+
+        //비용을 잔액에서 빼고 저장소에 기록한다.
+        _balances[index] -= cost;
+        _repository.Save(_balances[index]);
+
+        //바뀐 것을 UI에 알린다.
+        OnCurrencyChanged?.Invoke();
+        return true;
+    }
 }

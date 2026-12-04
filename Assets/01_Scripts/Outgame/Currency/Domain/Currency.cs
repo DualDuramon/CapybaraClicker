@@ -63,6 +63,15 @@ public readonly struct Currency : IEquatable<Currency>, IComparable<Currency>
         return new Currency(currency._type, currency._amount * multiplier);
     }
 
+    // 같은 종류끼리 금액의 크기를 비교한다. 종류가 다르면 CompareTo에서 예외가 난다.
+    public static bool operator <(Currency left, Currency right) => left.CompareTo(right) < 0;
+
+    public static bool operator >(Currency left, Currency right) => left.CompareTo(right) > 0;
+
+    public static bool operator <=(Currency left, Currency right) => left.CompareTo(right) <= 0;
+
+    public static bool operator >=(Currency left, Currency right) => left.CompareTo(right) >= 0;
+
     public bool Equals(Currency other) => _type == other._type && _amount == other._amount;
 
     // 같은 종류끼리 금액을 비교한다. 종류가 다르면 순서를 정할 수 없어 예외를 던진다.
