@@ -31,8 +31,8 @@ public class AutoClicker : MonoBehaviour
             return;
         }
 
-        //타이머를 초기화하고 GameManager의 자동 클릭 파워만큼 카피바라를 때린다. 맞은 위치는 카피바라 위치로 둔다.
+        //타이머를 초기화하고 UpgradeManager의 자동 파워만큼 카피바라를 때린다. 맞은 위치는 카피바라 위치로 둔다.
         _elapsed = 0f;
-        _capybara.Hit(new ClickInfo(GameManager.Instance.AutoClickPower, _capybara.transform.position, ClickType.Auto));
+        _capybara.Hit(new ClickInfo(UpgradeManager.Instance.AutoPower, _capybara.transform.position, ClickType.Auto));
     }
 }
