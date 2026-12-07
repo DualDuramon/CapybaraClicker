@@ -125,3 +125,4 @@ dotnet format Tools/Lint/Lint.csproj --verify-no-changes --severity warn
 
 - Windows PowerShell 5.1의 `Get-Content`는 BOM 없는 UTF-8 파일(`Lint.csproj`, `.gitignore`의 한글 주석 등)을 CP949로 읽어 한글이 깨져 보인다. 파일이 손상된 것은 아니다. Read 도구를 쓰거나 `-Encoding UTF8`을 지정한다.
 - `.husky/*`는 LF 줄바꿈을 유지해야 한다(`.gitattributes`).
+- 아웃게임 코드(`Assets/01_Scripts/Outgame`, `Assets/01_Scripts/UI`)를 다룰 때는 `.claude/rules/outgame.md`를 읽는다.
