@@ -1,10 +1,13 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 // 업그레이드 다섯 종류의 현재 상태(레벨)를 들고 있는 매니저. 기획 값은 테이블에서 읽고 레벨은 저장소로 저장하며, 재화는 다루지 않는다. 클릭·자동 파워도 여기서 계산한다.
 public class UpgradeManager : SingletonBehaviour<UpgradeManager>
 {
+    private const string LoginSceneName = "LoginScene";
+
     [SerializeField] private UpgradeSpecTableSO _specTable;
 
     // 종류별 업그레이드. Awake에서 테이블의 줄마다 저장된 레벨로 만든다.
@@ -43,8 +46,16 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
             throw new InvalidOperationException("UpgradeManager에 UpgradeSpecTableSO가 연결되지 않았습니다.");
         }
 
-        // 저장소를 정한다. UI의 Start보다 먼저라 첫 Refresh에 저장된 레벨이 반영된다.
-        _repository = new PlayerPrefsUpgradeRepository();
+        // 로그인한 이메일이 없으면(로그인 없이 GameScene을 바로 연 경우) 계정별 저장 키를 만들 수 없다. 경고를 남기고 LoginScene을 연다.
+        if (AccountManager.Instance == null || !AccountManager.Instance.IsSignedIn)
+        {
+            Debug.LogWarning("로그인한 이메일이 없어 업그레이드를 불러오지 못한다. LoginScene을 연다.");
+            SceneManager.LoadScene(LoginSceneName);
+            return;
+        }
+
+        // 로그인한 이메일로 저장소를 정한다. UI의 Start보다 먼저라 첫 Refresh에 저장된 레벨이 반영된다.
+        _repository = new PlayerPrefsUpgradeRepository(AccountManager.Instance.Email);
 
         // 테이블의 줄마다 저장된 레벨의 Upgrade를 불러오고, 이미 있는 종류는 겹친 것으로 모아 둔다.
         List<UpgradeType> duplicated = new List<UpgradeType>();

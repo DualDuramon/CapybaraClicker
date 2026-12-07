@@ -1,7 +1,11 @@
 using System;
+using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class CurrencyManager : SingletonBehaviour<CurrencyManager>
 {
+    private const string LoginSceneName = "LoginScene";
+
     // 매니저의 역할은 재화 데이터들을 관리(BREAD = Browse, Read, Edit, Add, Delete 를 지키기)
     // Add = 데이터 추가임. gem을얻고 gold를 얻는건 edit에 가깝다
 
@@ -25,8 +29,16 @@ public class CurrencyManager : SingletonBehaviour<CurrencyManager>
             return;
         }
 
-        //저장소를 정하고, 저장된 잔액을 재화 종류마다 불러온다. UI의 Start보다 먼저라 첫 Refresh에 반영된다.
-        _repository = new PlayerPrefsCurrencyRepository();
+        //로그인한 이메일이 없으면(로그인 없이 GameScene을 바로 연 경우) 계정별 저장 키를 만들 수 없다. 경고를 남기고 LoginScene을 연다.
+        if (AccountManager.Instance == null || !AccountManager.Instance.IsSignedIn)
+        {
+            Debug.LogWarning("로그인한 이메일이 없어 재화를 불러오지 못한다. LoginScene을 연다.");
+            SceneManager.LoadScene(LoginSceneName);
+            return;
+        }
+
+        //로그인한 이메일로 저장소를 정하고, 저장된 잔액을 재화 종류마다 불러온다. UI의 Start보다 먼저라 첫 Refresh에 반영된다.
+        _repository = new PlayerPrefsCurrencyRepository(AccountManager.Instance.Email);
         for (int i = 0; i < _balances.Length; i++)
         {
             _balances[i] = _repository.Load((CurrencyType)i);
