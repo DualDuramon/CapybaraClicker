@@ -24,6 +24,10 @@ public class UI_Login : MonoBehaviour
     // 가입과 로그인을 한 번에 처리하는 유스케이스.
     private readonly LogInOrRegisterUseCase _logInOrRegisterUseCase = new LogInOrRegisterUseCase();
 
+    // 이메일과 비밀번호가 규칙을 지키는지 답하는 명세.
+    private readonly EmailSpecification _emailSpecification = new EmailSpecification();
+    private readonly PasswordSpecification _passwordSpecification = new PasswordSpecification();
+
     // GameScene을 불러오는 중인지. 켜져 있으면 로그인 버튼을 무시한다.
     private bool _isLoading;
 
@@ -33,14 +37,53 @@ public class UI_Login : MonoBehaviour
         _messageText.text = string.Empty;
         _loadingPanel.SetActive(false);
 
+        // 입력이 규칙을 지킬 때만 로그인 버튼을 켠다. 입력 전에는 안내 글 없이 버튼만 꺼 둔다.
+        _loginButton.interactable = GetInputError() == null;
+
+        // 입력이 바뀔 때마다 검사하도록 입력칸 두 개를 구독한다.
+        _emailInputField.onValueChanged.AddListener(OnInputChanged);
+        _passwordInputField.onValueChanged.AddListener(OnInputChanged);
+
         // 로그인 버튼 클릭을 받는다.
         _loginButton.onClick.AddListener(OnLoginButtonClicked);
     }
 
     private void OnDestroy()
     {
-        // Start에서 등록한 버튼 리스너를 해제한다.
+        // Start에서 등록한 리스너를 해제한다.
+        _emailInputField.onValueChanged.RemoveListener(OnInputChanged);
+        _passwordInputField.onValueChanged.RemoveListener(OnInputChanged);
         _loginButton.onClick.RemoveListener(OnLoginButtonClicked);
+    }
+
+    private void OnInputChanged(string _)
+    {
+        // 불러오는 중에는 로그인 버튼을 다시 켜지 않는다.
+        if (_isLoading)
+        {
+            return;
+        }
+
+        // 규칙을 어긴 이유를 안내 글에 보여 주고, 지켰으면 글을 비운 뒤 버튼을 켠다.
+        string error = GetInputError();
+        _messageText.text = error ?? string.Empty;
+        _loginButton.interactable = error == null;
+    }
+
+    private string GetInputError()
+    {
+        // 이메일, 비밀번호 순으로 검사해 처음 어긴 규칙의 안내문을 돌려주고, 모두 지켰으면 null을 돌려준다.
+        if (!_emailSpecification.IsSatisfiedBy(_emailInputField.text))
+        {
+            return _emailSpecification.ErrorMessage;
+        }
+
+        if (!_passwordSpecification.IsSatisfiedBy(_passwordInputField.text))
+        {
+            return _passwordSpecification.ErrorMessage;
+        }
+
+        return null;
     }
 
     private void OnLoginButtonClicked()
