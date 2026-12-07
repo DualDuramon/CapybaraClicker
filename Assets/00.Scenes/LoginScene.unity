@@ -119,6 +119,17 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!114 &47288368 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8893447304025695150, guid: ac6e99c0c38964b13a8a7c5c675781c2, type: 3}
+  m_PrefabInstance: {fileID: 801811189}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1 &153023887
 GameObject:
   m_ObjectHideFlags: 0
@@ -144,12 +155,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 153023887}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1952713890}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &153023889
 MonoBehaviour:
@@ -608,6 +619,31 @@ MonoBehaviour:
   _passwordInputField: {fileID: 801811192}
   _messageText: {fileID: 801811194}
   _loginButton: {fileID: 801811191}
+  _loginPanel: {fileID: 1249053252}
+  _loadingPanel: {fileID: 1284860930}
+  _progressSlider: {fileID: 1053191311}
+  _progressText: {fileID: 47288368}
+--- !u!114 &1053191311 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1964393160223976327, guid: ac6e99c0c38964b13a8a7c5c675781c2, type: 3}
+  m_PrefabInstance: {fileID: 801811189}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67db9e8f0e2ae9c40bc1e2b64352a6b4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Slider
+--- !u!1 &1249053252 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 338362934053018903, guid: ac6e99c0c38964b13a8a7c5c675781c2, type: 3}
+  m_PrefabInstance: {fileID: 801811189}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1284860930 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2369267365005390134, guid: ac6e99c0c38964b13a8a7c5c675781c2, type: 3}
+  m_PrefabInstance: {fileID: 801811189}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1550343407
 GameObject:
   m_ObjectHideFlags: 0
@@ -773,8 +809,7 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 153023888}
+  m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2054058678
@@ -816,4 +851,5 @@ SceneRoots:
   m_Roots:
   - {fileID: 1550343410}
   - {fileID: 1952713890}
+  - {fileID: 153023888}
   - {fileID: 2054058679}
