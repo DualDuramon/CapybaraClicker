@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "sequence",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\skku\\OneDrive\\문서\\GitHub\\CapybaraClicker\\.archify\\sequence-login-click-20261207-145515\\candidate.json",
+    "sha256": "f641fdacca5f530301374fb043e31437af0217395cdb361772ce780c15bf5b5a",
+    "bytes": 13324
+  },
+  "artifact": {
+    "path": "C:\\Users\\skku\\OneDrive\\문서\\GitHub\\CapybaraClicker\\.archify\\sequence-login-click-20261207-145515\\login-click.html",
+    "sha256": "a4337589551fb53facec01e00dfd2e8346f4c168eefda1b82f160aed0b6a5a8d",
+    "bytes": 973144
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\skku\\OneDrive\\문서\\GitHub\\CapybaraClicker\\.archify\\sequence-login-click-20261207-145515\\login-click.finalize.json",
+    "summaryReceipt": "C:\\Users\\skku\\OneDrive\\문서\\GitHub\\CapybaraClicker\\.archify\\sequence-login-click-20261207-145515\\login-click.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\skku\\OneDrive\\문서\\GitHub\\CapybaraClicker\\.archify\\sequence-login-click-20261207-145515\\login-click.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "d788af95a66b0b6bcffab4977021990fa50ff50d",
+    "count": 11
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.3.4",
+    "availableVersion": "3.3.5",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.5",
+    "severity": "normal",
+    "summary": "Fixes the macOS Chrome disk leak in visual-check, speeds up Architecture routing ~28%, adds Thai locale, and ships Light-DOM Explainer and layout updates.",
+    "checkedAt": "2026-12-07T05:46:51.771Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.3.4 → 3.3.5. A previous check at 2026-12-07T05:46:51.771Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.5. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 5749,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

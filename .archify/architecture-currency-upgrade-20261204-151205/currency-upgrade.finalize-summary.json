@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\skku\\OneDrive\\문서\\GitHub\\CapybaraClicker\\.archify\\architecture-currency-upgrade-20261204-151205\\candidate.json",
+    "sha256": "d3491ec5d88d0c0649754719d746dd21a31ebf233e3d35f70cbed9b94cee4ab1",
+    "bytes": 12781
+  },
+  "artifact": {
+    "path": "C:\\Users\\skku\\OneDrive\\문서\\GitHub\\CapybaraClicker\\.archify\\architecture-currency-upgrade-20261204-151205\\currency-upgrade.html",
+    "sha256": "d4f0650b10b1511e35a49d8998cf6a76db172f45455a53cd291d248c1db2e166",
+    "bytes": 970899
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\skku\\OneDrive\\문서\\GitHub\\CapybaraClicker\\.archify\\architecture-currency-upgrade-20261204-151205\\currency-upgrade.finalize.json",
+    "summaryReceipt": "C:\\Users\\skku\\OneDrive\\문서\\GitHub\\CapybaraClicker\\.archify\\architecture-currency-upgrade-20261204-151205\\currency-upgrade.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\skku\\OneDrive\\문서\\GitHub\\CapybaraClicker\\.archify\\architecture-currency-upgrade-20261204-151205\\currency-upgrade.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.4",
+    "availableVersion": "3.3.4",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-04T06:12:31.211Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 3146,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "4df3cb1d-52d1-44e8-b1e0-8515ed65421f",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Users\\skku\\OneDrive\\문서\\GitHub\\CapybaraClicker\\.archify\\architecture-currency-upgrade-20261204-151205\\candidate.json",
+  "output": "C:\\Users\\skku\\OneDrive\\문서\\GitHub\\CapybaraClicker\\.archify\\architecture-currency-upgrade-20261204-151205\\currency-upgrade.html",
+  "specification": {
+    "sha256": "d3491ec5d88d0c0649754719d746dd21a31ebf233e3d35f70cbed9b94cee4ab1",
+    "bytes": 12781
+  },
+  "artifact": {
+    "sha256": "d4f0650b10b1511e35a49d8998cf6a76db172f45455a53cd291d248c1db2e166",
+    "bytes": 970899
+  }
+}

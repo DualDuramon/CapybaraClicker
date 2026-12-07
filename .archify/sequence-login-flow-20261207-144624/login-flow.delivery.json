@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "e2025986-aeae-41df-b536-8e11f42ee062",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "C:\\Users\\skku\\OneDrive\\문서\\GitHub\\CapybaraClicker\\.archify\\sequence-login-flow-20261207-144624\\candidate.json",
+  "output": "C:\\Users\\skku\\OneDrive\\문서\\GitHub\\CapybaraClicker\\.archify\\sequence-login-flow-20261207-144624\\login-flow.html",
+  "specification": {
+    "sha256": "e2ed41d593ba412db1fc39bf12279fcd91d2f9604cbf22aad60cf379690af4d9",
+    "bytes": 11042
+  },
+  "artifact": {
+    "sha256": "0c70cf682581a055389c4e030212b911c7ef204b4235004cf4c51be8e4c7660d",
+    "bytes": 972035
+  }
+}
