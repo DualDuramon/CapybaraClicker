@@ -6,7 +6,7 @@ public class LocalAuthService : IAuthService
 {
     private const string KeyPrefix = "Auth_";
 
-    public AuthResult LogIn(Account account)
+    public AuthResult Register(Account account)
     {
         // 계정이 비어 있으면 처리할 수 없다.
         if (account == null)
@@ -33,7 +33,7 @@ public class LocalAuthService : IAuthService
         return new AuthResult(true, null);
     }
 
-    public AuthResult Register(Account account)
+    public AuthResult LogIn(Account account)
     {
         // 계정이 비어 있으면 처리할 수 없다.
         if (account == null)
