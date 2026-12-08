@@ -287,4 +287,84 @@ public class AttendanceRewardTableSOTests
         // 실행·확인: 8일차 보상을 읽으면 범위 예외가 나야 한다.
         Assert.Throws<ArgumentOutOfRangeException>(() => table.GetReward(8));
     }
+
+    [Test]
+    public void _rewards_목록이_null이면_InvalidOperationException을_던진다()
+    {
+        // 준비: 줄 목록 자체가 없는 테이블을 만든다.
+        AttendanceRewardTableSO table = CreateTable(null);
+
+        // 실행·확인: 검사하면 예외가 나야 한다.
+        Assert.Throws<InvalidOperationException>(() => table.Validate());
+    }
+
+    [Test]
+    public void 기획_테이블에서_day_마이너스1이면_ArgumentOutOfRangeException을_던진다()
+    {
+        // 준비: 기획 테이블을 만든다.
+        AttendanceRewardTableSO table = CreateTable(CreatePlanRewards());
+
+        // 실행·확인: -1일차 보상을 읽으면 범위 예외가 나야 한다.
+        Assert.Throws<ArgumentOutOfRangeException>(() => table.GetReward(-1));
+    }
+
+    [Test]
+    public void _3일차_줄이_null이면_예외_메시지에_3일차가_들어_있다()
+    {
+        // 준비: 기획 테이블의 3일차 줄을 비운다.
+        List<AttendanceReward> rewards = CreatePlanRewards();
+        rewards[2] = null;
+        AttendanceRewardTableSO table = CreateTable(rewards);
+
+        // 실행: 검사해서 난 예외를 받는다.
+        InvalidOperationException exception = Assert.Throws<InvalidOperationException>(() => table.Validate());
+
+        // 확인: 메시지에 문제가 된 일차가 적혀 있어야 한다.
+        Assert.That(exception.Message, Does.Contain("3일차"));
+    }
+
+    [Test]
+    public void _4일차_재화_종류가_CurrencyType_Ruby이면_예외_메시지에_4일차와_Ruby가_둘_다_들어_있다()
+    {
+        // 준비: 기획 테이블의 4일차 재화 종류를 루비로 바꾼다.
+        List<AttendanceReward> rewards = CreatePlanRewards();
+        rewards[3] = AttendanceRewardTests.CreateReward(CurrencyType.Ruby, 100);
+        AttendanceRewardTableSO table = CreateTable(rewards);
+
+        // 실행: 검사해서 난 예외를 받는다.
+        InvalidOperationException exception = Assert.Throws<InvalidOperationException>(() => table.Validate());
+
+        // 확인: 메시지에 문제가 된 일차와 종류가 둘 다 적혀 있어야 한다.
+        Assert.That(exception.Message, Does.Contain("4일차").And.Contain("Ruby"));
+    }
+
+    [Test]
+    public void _2일차_양이_0이면_예외_메시지에_2일차와_0이_둘_다_들어_있다()
+    {
+        // 준비: 기획 테이블의 2일차 양을 0으로 바꾼다.
+        List<AttendanceReward> rewards = CreatePlanRewards();
+        rewards[1] = AttendanceRewardTests.CreateReward(CurrencyType.Gem, 0);
+        AttendanceRewardTableSO table = CreateTable(rewards);
+
+        // 실행: 검사해서 난 예외를 받는다.
+        InvalidOperationException exception = Assert.Throws<InvalidOperationException>(() => table.Validate());
+
+        // 확인: 메시지에 문제가 된 일차와 잘못된 양이 둘 다 적혀 있어야 한다. 양은 메시지 끝의 ": 0"으로 본다.
+        Assert.That(exception.Message, Does.Contain("2일차").And.EndWith(": 0"));
+    }
+
+    [Test]
+    public void 기획_테이블에서_7일차_줄을_뺀_6줄이면_예외_메시지에_6이_들어_있다()
+    {
+        // 준비: 기획 테이블에서 7일차 줄을 뺀다.
+        List<AttendanceReward> rewards = CreatePlanRewards();
+        rewards.RemoveAt(6);
+        AttendanceRewardTableSO table = CreateTable(rewards);
+
+        // 실행: 검사해서 난 예외를 받는다.
+        InvalidOperationException exception = Assert.Throws<InvalidOperationException>(() => table.Validate());
+
+        // 확인: 메시지에 지금 줄 수가 적혀 있어야 한다. 줄 수는 메시지 끝의 ": 6"으로 본다.
+        Assert.That(exception.Message, Does.EndWith(": 6"));
+    }
 }
