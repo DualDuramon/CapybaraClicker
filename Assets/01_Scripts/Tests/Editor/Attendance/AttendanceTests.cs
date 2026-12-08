@@ -301,4 +301,408 @@ public class AttendanceTests
         // 확인: 마지막 수령 날짜가 그대로 2026-12-08이어야 한다.
         Assert.That(attendance.LastClaimDate, Is.EqualTo(Today));
     }
+
+    [Test]
+    public void _2026_12_08에_1칸을_받은_출석에_2026_12_09로_TryClaim하면_true를_돌려준다()
+    {
+        // 준비: 2026-12-08에 1칸을 받은 출석을 만든다.
+        Attendance attendance = new Attendance(1, new DateTime(2026, 12, 8));
+
+        // 실행: 2026-12-09로 수령한다.
+        bool result = attendance.TryClaim(new DateTime(2026, 12, 9));
+
+        // 확인: true여야 한다.
+        Assert.That(result, Is.True);
+    }
+
+    [Test]
+    public void _2026_12_08에_1칸을_받은_출석에_2026_12_09로_TryClaim하면_ClaimedCount는_2가_된다()
+    {
+        // 준비: 2026-12-08에 1칸을 받은 출석을 만든다.
+        Attendance attendance = new Attendance(1, new DateTime(2026, 12, 8));
+
+        // 실행: 2026-12-09로 수령한다.
+        attendance.TryClaim(new DateTime(2026, 12, 9));
+
+        // 확인: 받은 칸 수가 2여야 한다.
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(2));
+    }
+
+    [Test]
+    public void _2026_12_08에_1칸을_받은_출석에_2026_12_09로_TryClaim하면_LastClaimDate는_2026_12_09가_된다()
+    {
+        // 준비: 2026-12-08에 1칸을 받은 출석을 만든다.
+        Attendance attendance = new Attendance(1, new DateTime(2026, 12, 8));
+
+        // 실행: 2026-12-09로 수령한다.
+        attendance.TryClaim(new DateTime(2026, 12, 9));
+
+        // 확인: 마지막 수령 날짜가 2026-12-09여야 한다.
+        Assert.That(attendance.LastClaimDate, Is.EqualTo(new DateTime(2026, 12, 9)));
+    }
+
+    [Test]
+    public void _2026_12_08에_1칸을_받은_출석에서_2026_12_09로_물으면_받을_칸은_2다()
+    {
+        // 준비: 2026-12-08에 1칸을 받은 출석을 만든다.
+        Attendance attendance = new Attendance(1, new DateTime(2026, 12, 8));
+
+        // 실행: 2026-12-09로 받을 칸을 묻는다.
+        int nextDay = attendance.GetNextDay(new DateTime(2026, 12, 9));
+
+        // 확인: 2일차여야 한다.
+        Assert.That(nextDay, Is.EqualTo(2));
+    }
+
+    [Test]
+    public void _2026_12_08에_1칸을_받은_출석에서_2026_12_09로_물으면_체크_칸_수는_1이다()
+    {
+        // 준비: 2026-12-08에 1칸을 받은 출석을 만든다.
+        Attendance attendance = new Attendance(1, new DateTime(2026, 12, 8));
+
+        // 실행: 2026-12-09로 체크 칸 수를 묻는다.
+        int checkedCount = attendance.GetCheckedCount(new DateTime(2026, 12, 9));
+
+        // 확인: 1이어야 한다.
+        Assert.That(checkedCount, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void _2026_12_08에_1칸을_받은_출석에_2026_12_12로_TryClaim하면_ClaimedCount는_2가_된다()
+    {
+        // 준비: 2026-12-08에 1칸을 받은 출석을 만든다.
+        Attendance attendance = new Attendance(1, new DateTime(2026, 12, 8));
+
+        // 실행: 3일 빠진 2026-12-12로 수령한다.
+        attendance.TryClaim(new DateTime(2026, 12, 12));
+
+        // 확인: 받은 칸 수가 2여야 한다(건너뛰거나 1로 돌아가지 않는다).
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(2));
+    }
+
+    [Test]
+    public void _2026_12_08에_1칸을_받은_출석에_2026_12_12로_TryClaim하면_LastClaimDate는_2026_12_12가_된다()
+    {
+        // 준비: 2026-12-08에 1칸을 받은 출석을 만든다.
+        Attendance attendance = new Attendance(1, new DateTime(2026, 12, 8));
+
+        // 실행: 2026-12-12로 수령한다.
+        attendance.TryClaim(new DateTime(2026, 12, 12));
+
+        // 확인: 마지막 수령 날짜가 2026-12-12여야 한다.
+        Assert.That(attendance.LastClaimDate, Is.EqualTo(new DateTime(2026, 12, 12)));
+    }
+
+    [Test]
+    public void _2026_12_08에_1칸을_받은_출석에서_2026_12_12로_물으면_Claimable이다()
+    {
+        // 준비: 2026-12-08에 1칸을 받은 출석을 만든다.
+        Attendance attendance = new Attendance(1, new DateTime(2026, 12, 8));
+
+        // 실행: 2026-12-12로 판정을 묻는다.
+        AttendanceStatus status = attendance.GetStatus(new DateTime(2026, 12, 12));
+
+        // 확인: 빠진 날이 며칠이어도 받을 수 있는 상태여야 한다.
+        Assert.That(status, Is.EqualTo(AttendanceStatus.Claimable));
+    }
+
+    [Test]
+    public void _2026_12_08에_7칸을_받은_출석에서_2026_12_09로_물으면_Claimable이다()
+    {
+        // 준비: 2026-12-08에 7칸을 받은 출석을 만든다.
+        Attendance attendance = new Attendance(7, new DateTime(2026, 12, 8));
+
+        // 실행: 2026-12-09로 판정을 묻는다.
+        AttendanceStatus status = attendance.GetStatus(new DateTime(2026, 12, 9));
+
+        // 확인: 받을 수 있는 상태여야 한다.
+        Assert.That(status, Is.EqualTo(AttendanceStatus.Claimable));
+    }
+
+    [Test]
+    public void _2026_12_08에_7칸을_받은_출석에서_2026_12_09로_물으면_체크_칸_수는_0이다()
+    {
+        // 준비: 2026-12-08에 7칸을 받은 출석을 만든다.
+        Attendance attendance = new Attendance(7, new DateTime(2026, 12, 8));
+
+        // 실행: 2026-12-09로 체크 칸 수를 묻는다.
+        int checkedCount = attendance.GetCheckedCount(new DateTime(2026, 12, 9));
+
+        // 확인: 새 바퀴이므로 0이어야 한다.
+        Assert.That(checkedCount, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void _2026_12_08에_7칸을_받은_출석에서_2026_12_09로_물으면_받을_칸은_1이다()
+    {
+        // 준비: 2026-12-08에 7칸을 받은 출석을 만든다.
+        Attendance attendance = new Attendance(7, new DateTime(2026, 12, 8));
+
+        // 실행: 2026-12-09로 받을 칸을 묻는다.
+        int nextDay = attendance.GetNextDay(new DateTime(2026, 12, 9));
+
+        // 확인: 1일차여야 한다.
+        Assert.That(nextDay, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void _2026_12_08에_7칸을_받은_출석에_2026_12_09로_TryClaim하면_true를_돌려준다()
+    {
+        // 준비: 2026-12-08에 7칸을 받은 출석을 만든다.
+        Attendance attendance = new Attendance(7, new DateTime(2026, 12, 8));
+
+        // 실행: 2026-12-09로 수령한다.
+        bool result = attendance.TryClaim(new DateTime(2026, 12, 9));
+
+        // 확인: true여야 한다.
+        Assert.That(result, Is.True);
+    }
+
+    [Test]
+    public void _2026_12_08에_7칸을_받은_출석에_2026_12_09로_TryClaim하면_ClaimedCount는_1이_된다()
+    {
+        // 준비: 2026-12-08에 7칸을 받은 출석을 만든다.
+        Attendance attendance = new Attendance(7, new DateTime(2026, 12, 8));
+
+        // 실행: 2026-12-09로 수령한다.
+        attendance.TryClaim(new DateTime(2026, 12, 9));
+
+        // 확인: 새 바퀴의 1칸이어야 한다.
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void _2026_12_08에_7칸을_받은_출석에_2026_12_09로_TryClaim하면_LastClaimDate는_2026_12_09가_된다()
+    {
+        // 준비: 2026-12-08에 7칸을 받은 출석을 만든다.
+        Attendance attendance = new Attendance(7, new DateTime(2026, 12, 8));
+
+        // 실행: 2026-12-09로 수령한다.
+        attendance.TryClaim(new DateTime(2026, 12, 9));
+
+        // 확인: 마지막 수령 날짜가 2026-12-09여야 한다.
+        Assert.That(attendance.LastClaimDate, Is.EqualTo(new DateTime(2026, 12, 9)));
+    }
+
+    [Test]
+    public void _2026_12_08에_7칸을_받은_출석에서_같은_날로_물으면_체크_칸_수는_7이다()
+    {
+        // 준비: 2026-12-08에 7칸을 받은 출석을 만든다.
+        Attendance attendance = new Attendance(7, new DateTime(2026, 12, 8));
+
+        // 실행: 같은 날로 체크 칸 수를 묻는다.
+        int checkedCount = attendance.GetCheckedCount(new DateTime(2026, 12, 8));
+
+        // 확인: 7이어야 한다.
+        Assert.That(checkedCount, Is.EqualTo(7));
+    }
+
+    [Test]
+    public void _2026_12_08에_7칸을_받은_출석에_2026_12_09로_TryClaim한_뒤_같은_날로_물으면_체크_칸_수는_1이다()
+    {
+        // 준비: 2026-12-08에 7칸을 받은 출석을 만든다.
+        Attendance attendance = new Attendance(7, new DateTime(2026, 12, 8));
+
+        // 실행: 2026-12-09로 수령한 뒤 같은 날로 체크 칸 수를 묻는다.
+        attendance.TryClaim(new DateTime(2026, 12, 9));
+        int checkedCount = attendance.GetCheckedCount(new DateTime(2026, 12, 9));
+
+        // 확인: 1이어야 한다.
+        Assert.That(checkedCount, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void _2026_12_08_23시_59분에_1칸을_받은_출석에서_2026_12_09_00시_01분으로_물으면_Claimable이다()
+    {
+        // 준비: 2026-12-08 23:59에 1칸을 받은 출석을 만든다.
+        Attendance attendance = new Attendance(1, new DateTime(2026, 12, 8, 23, 59, 0));
+
+        // 실행: 자정 직후인 2026-12-09 00:01로 판정을 묻는다.
+        AttendanceStatus status = attendance.GetStatus(new DateTime(2026, 12, 9, 0, 1, 0));
+
+        // 확인: 날짜가 바뀌었으므로 받을 수 있는 상태여야 한다.
+        Assert.That(status, Is.EqualTo(AttendanceStatus.Claimable));
+    }
+
+    [Test]
+    public void _2026_12_08_23시_59분에_7칸을_받은_출석에서_2026_12_09_00시_01분으로_물으면_체크_칸_수는_0이다()
+    {
+        // 준비: 2026-12-08 23:59에 7칸을 받은 출석을 만든다.
+        Attendance attendance = new Attendance(7, new DateTime(2026, 12, 8, 23, 59, 0));
+
+        // 실행: 자정 직후인 2026-12-09 00:01로 체크 칸 수를 묻는다.
+        int checkedCount = attendance.GetCheckedCount(new DateTime(2026, 12, 9, 0, 1, 0));
+
+        // 확인: 새 바퀴이므로 0이어야 한다.
+        Assert.That(checkedCount, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void _2026_12_08에_7칸을_받은_출석에서_같은_날로_물으면_ClaimedToday다()
+    {
+        // 준비: 2026-12-08에 7칸을 받은 출석을 만든다.
+        Attendance attendance = new Attendance(7, new DateTime(2026, 12, 8));
+
+        // 실행: 같은 날로 판정을 묻는다.
+        AttendanceStatus status = attendance.GetStatus(new DateTime(2026, 12, 8));
+
+        // 확인: 오늘 이미 받은 상태여야 한다.
+        Assert.That(status, Is.EqualTo(AttendanceStatus.ClaimedToday));
+    }
+
+    [Test]
+    public void _2026_12_08에_7칸을_받은_출석에서_같은_날로_물으면_받을_칸은_1이다()
+    {
+        // 준비: 2026-12-08에 7칸을 받은 출석을 만든다.
+        Attendance attendance = new Attendance(7, new DateTime(2026, 12, 8));
+
+        // 실행: 같은 날로 받을 칸을 묻는다.
+        int nextDay = attendance.GetNextDay(new DateTime(2026, 12, 8));
+
+        // 확인: 8이 아니라 1이어야 한다(받을 칸 번호는 1~7을 벗어나지 않는다).
+        Assert.That(nextDay, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void _2026_12_08에_7칸을_받은_출석에_같은_날_TryClaim하면_false를_돌려준다()
+    {
+        // 준비: 2026-12-08에 7칸을 받은 출석을 만든다.
+        Attendance attendance = new Attendance(7, new DateTime(2026, 12, 8));
+
+        // 실행: 같은 날 수령한다.
+        bool result = attendance.TryClaim(new DateTime(2026, 12, 8));
+
+        // 확인: false여야 한다.
+        Assert.That(result, Is.False);
+    }
+
+    [Test]
+    public void _2026_12_08에_6칸을_받은_출석에_2026_12_09로_TryClaim하면_ClaimedCount는_7이_된다()
+    {
+        // 준비: 2026-12-08에 6칸을 받은 출석을 만든다.
+        Attendance attendance = new Attendance(6, new DateTime(2026, 12, 8));
+
+        // 실행: 2026-12-09로 수령한다.
+        attendance.TryClaim(new DateTime(2026, 12, 9));
+
+        // 확인: 받은 칸 수가 7이어야 한다(한 바퀴 끝 바로 앞).
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(7));
+    }
+
+    [Test]
+    public void _2026_12_08에_7칸을_받은_출석에_2026_12_20으로_TryClaim하면_ClaimedCount는_1이_된다()
+    {
+        // 준비: 2026-12-08에 7칸을 받은 출석을 만든다.
+        Attendance attendance = new Attendance(7, new DateTime(2026, 12, 8));
+
+        // 실행: 12일 빠진 2026-12-20으로 수령한다.
+        attendance.TryClaim(new DateTime(2026, 12, 20));
+
+        // 확인: 새 바퀴의 1칸이어야 한다.
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void _마지막_날짜가_2026_12_09인_1칸_출석에서_2026_12_08로_물으면_BlockedFutureDate다()
+    {
+        // 준비: 마지막 날짜가 하루 뒤인 2026-12-09인 1칸 출석을 만든다.
+        Attendance attendance = new Attendance(1, new DateTime(2026, 12, 9));
+
+        // 실행: 2026-12-08로 판정을 묻는다.
+        AttendanceStatus status = attendance.GetStatus(new DateTime(2026, 12, 8));
+
+        // 확인: 미래 날짜로 막힌 상태여야 한다.
+        Assert.That(status, Is.EqualTo(AttendanceStatus.BlockedFutureDate));
+    }
+
+    [Test]
+    public void _마지막_날짜가_2026_12_10인_1칸_출석에서_2026_12_08로_물으면_체크_칸_수는_1이다()
+    {
+        // 준비: 마지막 날짜가 2026-12-10인 1칸 출석을 만든다.
+        Attendance attendance = new Attendance(1, new DateTime(2026, 12, 10));
+
+        // 실행: 2026-12-08로 체크 칸 수를 묻는다.
+        int checkedCount = attendance.GetCheckedCount(new DateTime(2026, 12, 8));
+
+        // 확인: ClaimedToday와 같은 모습인 1이어야 한다.
+        Assert.That(checkedCount, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void _마지막_날짜가_2026_12_10인_7칸_출석에서_2026_12_08로_물으면_체크_칸_수는_7이다()
+    {
+        // 준비: 마지막 날짜가 2026-12-10인 7칸 출석을 만든다.
+        Attendance attendance = new Attendance(7, new DateTime(2026, 12, 10));
+
+        // 실행: 2026-12-08로 체크 칸 수를 묻는다.
+        int checkedCount = attendance.GetCheckedCount(new DateTime(2026, 12, 8));
+
+        // 확인: 미래 날짜는 체크를 지우지 않으므로 7이어야 한다.
+        Assert.That(checkedCount, Is.EqualTo(7));
+    }
+
+    [Test]
+    public void _2026_12_10에_1칸을_받은_기록이_있는_출석에서_2026_12_08로_물으면_BlockedFutureDate다()
+    {
+        // 준비: 2026-12-10에 1칸을 받은 기록이 있는 출석을 만든다.
+        Attendance attendance = new Attendance(1, new DateTime(2026, 12, 10));
+
+        // 실행: 2026-12-08로 판정을 묻는다.
+        AttendanceStatus status = attendance.GetStatus(new DateTime(2026, 12, 8));
+
+        // 확인: 미래 날짜로 막힌 상태여야 한다.
+        Assert.That(status, Is.EqualTo(AttendanceStatus.BlockedFutureDate));
+    }
+
+    [Test]
+    public void _2026_12_10에_1칸을_받은_기록이_있는_출석에_2026_12_08로_TryClaim하면_false를_돌려준다()
+    {
+        // 준비: 2026-12-10에 1칸을 받은 기록이 있는 출석을 만든다.
+        Attendance attendance = new Attendance(1, new DateTime(2026, 12, 10));
+
+        // 실행: 2026-12-08로 수령한다.
+        bool result = attendance.TryClaim(new DateTime(2026, 12, 8));
+
+        // 확인: false여야 한다.
+        Assert.That(result, Is.False);
+    }
+
+    [Test]
+    public void _2026_12_10에_1칸을_받은_기록이_있는_출석에_2026_12_08로_TryClaim한_뒤_ClaimedCount는_1_그대로다()
+    {
+        // 준비: 2026-12-10에 1칸을 받은 기록이 있는 출석을 만든다.
+        Attendance attendance = new Attendance(1, new DateTime(2026, 12, 10));
+
+        // 실행: 2026-12-08로 수령한다.
+        attendance.TryClaim(new DateTime(2026, 12, 8));
+
+        // 확인: 받은 칸 수가 그대로 1이어야 한다.
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void _2026_12_10에_1칸을_받은_기록이_있는_출석에_2026_12_08로_TryClaim한_뒤_LastClaimDate는_2026_12_10_그대로다()
+    {
+        // 준비: 2026-12-10에 1칸을 받은 기록이 있는 출석을 만든다.
+        Attendance attendance = new Attendance(1, new DateTime(2026, 12, 10));
+
+        // 실행: 2026-12-08로 수령한다.
+        attendance.TryClaim(new DateTime(2026, 12, 8));
+
+        // 확인: 마지막 수령 날짜가 그대로 2026-12-10이어야 한다.
+        Assert.That(attendance.LastClaimDate, Is.EqualTo(new DateTime(2026, 12, 10)));
+    }
+
+    [Test]
+    public void _2026_12_10에_7칸을_받은_기록이_있는_출석에_2026_12_08로_TryClaim한_뒤_ClaimedCount는_7_그대로다()
+    {
+        // 준비: 2026-12-10에 7칸을 받은 기록이 있는 출석을 만든다.
+        Attendance attendance = new Attendance(7, new DateTime(2026, 12, 10));
+
+        // 실행: 2026-12-08로 수령한다.
+        attendance.TryClaim(new DateTime(2026, 12, 8));
+
+        // 확인: 받은 칸 수가 1로 돌아가지 않고 7 그대로여야 한다.
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(7));
+    }
 }
