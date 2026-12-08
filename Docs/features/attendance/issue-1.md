@@ -187,6 +187,8 @@ public class UI_AttendanceSlot : MonoBehaviour
 - [x] [경계] `AttendanceRewardTableSO.GetReward` — 기획 테이블에서 `day` 7이면 `new Currency(CurrencyType.Gem, 30)`이다.
 - [x] [경계] `AttendanceRewardTableSO.Validate` — 한 줄의 양이 `double.Epsilon`(0보다 큰 가장 작은 수)이면 예외 없이 끝난다.
 - [x] [경계] `AttendanceReward.ToCurrency` — 골드 0이면 `new Currency(CurrencyType.Gold, 0)`이다. 0을 막는 것은 `Validate`의 일이다.
+- [x] [경계] `AttendanceRewardTableSO.Validate` — `_rewards` 목록이 `null`이면 `InvalidOperationException`을 던진다. (ac-verifier 제안)
+- [x] [경계] `AttendanceRewardTableSO.GetReward` — 기획 테이블에서 `day` -1이면 `ArgumentOutOfRangeException`을 던진다. (ac-verifier 제안)
 
 ### 예외
 
@@ -209,3 +211,7 @@ public class UI_AttendanceSlot : MonoBehaviour
 - [x] [예외] `AttendanceRewardTableSO.Validate` — 2일차 양이 `double.PositiveInfinity`이면 `InvalidOperationException`을 던진다.
 - [x] [예외] `AttendanceRewardTableSO.GetReward` — 기획 테이블에서 `day` 0이면 `ArgumentOutOfRangeException`을 던진다.
 - [x] [예외] `AttendanceRewardTableSO.GetReward` — 기획 테이블에서 `day` 8이면 `ArgumentOutOfRangeException`을 던진다.
+- [x] [예외] `AttendanceRewardTableSO.Validate` — 3일차 줄이 `null`이면 예외 메시지에 "3일차"가 들어 있다. (ac-verifier 제안)
+- [x] [예외] `AttendanceRewardTableSO.Validate` — 4일차 재화 종류가 `CurrencyType.Ruby`이면 예외 메시지에 "4일차"와 "Ruby"가 둘 다 들어 있다. (ac-verifier 제안)
+- [x] [예외] `AttendanceRewardTableSO.Validate` — 2일차 양이 0이면 예외 메시지에 "2일차"와 "0"이 둘 다 들어 있다. (ac-verifier 제안)
+- [x] [예외] `AttendanceRewardTableSO.Validate` — 기획 테이블에서 7일차 줄을 뺀 6줄이면 예외 메시지에 "6"이 들어 있다. (ac-verifier 제안)
