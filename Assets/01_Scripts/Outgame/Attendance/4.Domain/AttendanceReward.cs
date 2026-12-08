@@ -8,12 +8,13 @@ public class AttendanceReward
     [SerializeField] private CurrencyType _currencyType;
     [SerializeField] private double _amount;
 
-    public CurrencyType CurrencyType => throw new NotImplementedException();
-    public double Amount => throw new NotImplementedException();
+    public CurrencyType CurrencyType => _currencyType;
+    public double Amount => _amount;
 
     // 이 칸의 보상을 재화 값으로 바꾼다.
     public Currency ToCurrency()
     {
-        throw new NotImplementedException();
+        // 종류와 양을 재화 값 하나로 묶는다. 잘못된 종류나 양은 Currency 생성자가 막는다.
+        return new Currency(_currencyType, _amount);
     }
 }
