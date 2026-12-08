@@ -1,11 +1,15 @@
 using System;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 // 출석 보상 테이블과 출석 상태를 들고, 수령에 성공하면 이벤트로 알리는 매니저.
 public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 {
+    private const string LoginSceneName = "LoginScene";
+
     [SerializeField] private AttendanceRewardTableSO _rewardTable;
 
+    private IAttendanceRepository _repository;
     private IClock _clock;
     private Attendance _attendance;
 
@@ -15,7 +19,7 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     // 출석이 바뀌면 알린다. UI는 이 이벤트를 구독하고, 매니저는 UI를 모른다.
     public event Action<IReadOnlyAttendance> OnAttendanceChanged;
 
-    // 테이블 연결을 확인·검사하고 시계와 출석 상태를 만든다. UI의 Start보다 먼저 끝난다.
+    // 테이블 연결을 확인·검사하고 시계를 만든 뒤, 로그인한 계정의 저장된 출석을 불러온다. UI의 Start보다 먼저 끝난다.
     protected override void Awake()
     {
         base.Awake();
@@ -35,9 +39,20 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         // 테이블이 출석 규칙에 맞는지 검사한다. 잘못된 값은 화면에 나오기 전에 예외로 드러난다.
         _rewardTable.Validate();
 
-        // 시계와 출석 상태(0칸, 날짜 없음)를 만든다. 저장은 이슈 3에서 붙인다.
+        // 시계를 만든다.
         _clock = new SystemClock();
-        _attendance = new Attendance(0, null);
+
+        // 로그인한 이메일이 없으면(로그인 없이 GameScene을 바로 연 경우) 계정별 저장 키를 만들 수 없다. 경고를 남기고 LoginScene을 연다.
+        if (AccountManager.Instance == null || !AccountManager.Instance.IsSignedIn)
+        {
+            Debug.LogWarning("로그인한 이메일이 없어 출석을 불러오지 못한다. LoginScene을 연다.");
+            SceneManager.LoadScene(LoginSceneName);
+            return;
+        }
+
+        // 로그인한 이메일로 저장소를 정하고 저장된 출석을 불러온다. UI의 Start보다 먼저라 첫 Refresh에 반영된다.
+        _repository = new PlayerPrefsAttendanceRepository(AccountManager.Instance.Email);
+        _attendance = _repository.Load();
     }
 
     // n일차(1~7)의 보상.
@@ -75,7 +90,7 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         return _attendance.GetCheckedCount(Today);
     }
 
-    // 지금 시각으로 수령을 기록한다. 받을 수 없으면 false이고 알리지 않는다. 성공하면 OnAttendanceChanged를 일으킨다.
+    // 지금 시각으로 수령을 기록한다. 받을 수 없으면 false이고 저장도 알림도 하지 않는다. 성공하면 저장한 뒤 OnAttendanceChanged를 일으킨다.
     public bool TryClaim()
     {
         // 누른 시점의 날짜로 수령을 시도하고, 받을 수 없으면 알리지 않고 끝낸다.
@@ -83,6 +98,9 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         {
             return false;
         }
+
+        // 바뀐 출석을 먼저 저장소에 기록한다.
+        _repository.Save(_attendance);
 
         // 바뀐 출석을 UI에 알린다.
         OnAttendanceChanged?.Invoke(_attendance);
