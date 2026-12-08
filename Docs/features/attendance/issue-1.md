@@ -138,22 +138,32 @@ public class UI_AttendanceSlot : MonoBehaviour
 
 ## Play로 확인
 
-- Given GameScene에 로그인한 상태로 들어왔을 때
+> 2026-12-08 확인. 테스트 계정 `playtest@capybara.dev`로 로그인해 GameScene에서 확인했다.
+> 클릭은 `ExecuteEvents.pointerClickHandler`로 보냈다. Editor가 포커스를 잃어 시뮬레이션한 포인터의 누름이 입력 시스템에 들어가지 않았기 때문이다. 그 좌표의 레이캐스트 맨 위가 대상 버튼인지는 따로 확인했다.
+
+- [x] Given GameScene에 로그인한 상태로 들어왔을 때
   When HUD의 `AttendanceButton`을 누르면
   Then 출석 창이 열린다.
-- Given 출석 창이 열려 있을 때
+  - 결과: 버튼 중심(995, 2342)의 레이캐스트 맨 위가 `AttendanceButton`이다. 클릭하면 `UI_AttendancePopup`이 켜진다.
+- [x] Given 출석 창이 열려 있을 때
   When 칸을 보면
   Then 1~7일차 칸에 `Day`가 적혀 있고, 보상 종류에 맞는 아이콘(골드 `UI_ic_gold`, 젬 `UI_ic_gem`)과 표의 양이 보인다.
-- Given 출석 창이 열려 있을 때
+  - 결과: 각 칸에 젬 10, 젬 10, 골드 100, 골드 100, 골드 200, 젬 10, 젬 30이 보이고 아이콘도 종류와 맞다.
+  - 프리팹의 `Day`는 넘침 방식이 Linked라서, 둘째 줄("+10 젬")은 `Amount`에 이어서 보인다.
+- [x] Given 출석 창이 열려 있을 때
   When `CloseButton`을 누르면
   Then 창이 닫힌다.
-- Given 출석 창이 열려 있을 때
+  - 결과: 닫힌다. 다시 누르면 다시 열린다.
+- [x] Given 출석 창이 열려 있을 때
   When 창 바깥을 누르면
   Then 창이 닫히지 않는다.
-- Given 테이블이 6줄이거나, 양이 0이거나, 재화 종류가 `Ruby`이거나, 테이블이 연결되지 않았을 때
+  - 결과: 위·아래·왼쪽 바깥 세 곳 모두 팝업 루트가 클릭을 받고, 창은 열린 채로 있다.
+- [x] Given 테이블이 6줄이거나, 양이 0이거나, 재화 종류가 `Ruby`이거나, 테이블이 연결되지 않았을 때
   When Play를 시작하면
   Then `AttendanceManager.Awake`에서 무엇이 잘못됐는지 적힌 예외가 Console에 난다.
   - 검사 규칙 자체는 아래 `Validate` 시나리오가 맡는다. Play에서는 매니저가 검사를 부르는지와 테이블이 연결되지 않은 경우를 확인한다.
+  - 결과: 네 경우 모두 `InvalidOperationException`이 난다. 메시지는 차례로 "7줄이어야 합니다. 지금 줄 수: 6", "2일차 양은 0보다 큰 유한한 수여야 합니다: 0", "4일차 재화 종류는 골드나 젬이어야 합니다: Ruby", "AttendanceRewardTableSO가 연결되지 않았습니다."다.
+  - 확인한 뒤 테이블과 참조는 원래대로 되돌렸다.
 
 ## 테스트 시나리오
 
@@ -165,37 +175,37 @@ public class UI_AttendanceSlot : MonoBehaviour
 
 ### 정상
 
-- [ ] [정상] `AttendanceReward.ToCurrency` — 젬 10이면 `new Currency(CurrencyType.Gem, 10)`과 같다.
-- [ ] [정상] `AttendanceReward.ToCurrency` — 골드 100이면 `new Currency(CurrencyType.Gold, 100)`과 같다.
-- [ ] [정상] `AttendanceRewardTableSO.Validate` — 기획 테이블이면 예외 없이 끝난다.
-- [ ] [정상] `AttendanceRewardTableSO.Rewards` — 기획 테이블이면 넣은 순서대로 7줄을 돌려준다.
-- [ ] [정상] `AttendanceRewardTableSO.GetReward` — 기획 테이블에서 `day` 1이면 `new Currency(CurrencyType.Gem, 10)`이다.
-- [ ] [정상] `AttendanceRewardTableSO.GetReward` — 기획 테이블에서 `day` 5이면 `new Currency(CurrencyType.Gold, 200)`이다.
+- [x] [정상] `AttendanceReward.ToCurrency` — 젬 10이면 `new Currency(CurrencyType.Gem, 10)`과 같다.
+- [x] [정상] `AttendanceReward.ToCurrency` — 골드 100이면 `new Currency(CurrencyType.Gold, 100)`과 같다.
+- [x] [정상] `AttendanceRewardTableSO.Validate` — 기획 테이블이면 예외 없이 끝난다.
+- [x] [정상] `AttendanceRewardTableSO.Rewards` — 기획 테이블이면 넣은 순서대로 7줄을 돌려준다.
+- [x] [정상] `AttendanceRewardTableSO.GetReward` — 기획 테이블에서 `day` 1이면 `new Currency(CurrencyType.Gem, 10)`이다.
+- [x] [정상] `AttendanceRewardTableSO.GetReward` — 기획 테이블에서 `day` 5이면 `new Currency(CurrencyType.Gold, 200)`이다.
 
 ### 경계
 
-- [ ] [경계] `AttendanceRewardTableSO.GetReward` — 기획 테이블에서 `day` 7이면 `new Currency(CurrencyType.Gem, 30)`이다.
-- [ ] [경계] `AttendanceRewardTableSO.Validate` — 한 줄의 양이 `double.Epsilon`(0보다 큰 가장 작은 수)이면 예외 없이 끝난다.
-- [ ] [경계] `AttendanceReward.ToCurrency` — 골드 0이면 `new Currency(CurrencyType.Gold, 0)`이다. 0을 막는 것은 `Validate`의 일이다.
+- [x] [경계] `AttendanceRewardTableSO.GetReward` — 기획 테이블에서 `day` 7이면 `new Currency(CurrencyType.Gem, 30)`이다.
+- [x] [경계] `AttendanceRewardTableSO.Validate` — 한 줄의 양이 `double.Epsilon`(0보다 큰 가장 작은 수)이면 예외 없이 끝난다.
+- [x] [경계] `AttendanceReward.ToCurrency` — 골드 0이면 `new Currency(CurrencyType.Gold, 0)`이다. 0을 막는 것은 `Validate`의 일이다.
 
 ### 예외
 
-- [ ] [예외] `AttendanceReward.ToCurrency` — 재화 종류가 `CurrencyType.Length`이면 `ArgumentOutOfRangeException`을 던진다.
-- [ ] [예외] `AttendanceReward.ToCurrency` — 재화 종류가 `(CurrencyType)99`이면 `ArgumentOutOfRangeException`을 던진다.
-- [ ] [예외] `AttendanceReward.ToCurrency` — 양이 -1이면 `ArgumentOutOfRangeException`을 던진다.
-- [ ] [예외] `AttendanceReward.ToCurrency` — 양이 `double.NaN`이면 `ArgumentOutOfRangeException`을 던진다.
-- [ ] [예외] `AttendanceReward.ToCurrency` — 양이 `double.PositiveInfinity`이면 `ArgumentOutOfRangeException`을 던진다.
-- [ ] [예외] `AttendanceRewardTableSO.Validate` — 줄이 0개면 `InvalidOperationException`을 던진다.
-- [ ] [예외] `AttendanceRewardTableSO.Validate` — 기획 테이블에서 7일차 줄을 뺀 6줄이면 `InvalidOperationException`을 던진다.
-- [ ] [예외] `AttendanceRewardTableSO.Validate` — 기획 테이블에 젬 10을 하나 더한 8줄이면 `InvalidOperationException`을 던진다.
-- [ ] [예외] `AttendanceRewardTableSO.Validate` — 3일차 줄이 `null`이면 `InvalidOperationException`을 던진다.
-- [ ] [예외] `AttendanceRewardTableSO.Validate` — 4일차 재화 종류가 `CurrencyType.Ruby`이면 `InvalidOperationException`을 던진다.
-- [ ] [예외] `AttendanceRewardTableSO.Validate` — 4일차 재화 종류가 `CurrencyType.Length`이면 `InvalidOperationException`을 던진다.
-- [ ] [예외] `AttendanceRewardTableSO.Validate` — 4일차 재화 종류가 `(CurrencyType)99`이면 `InvalidOperationException`을 던진다.
-- [ ] [예외] `AttendanceRewardTableSO.Validate` — 4일차 재화 종류가 `CurrencyType.Ruby`이면 예외 메시지에 "4"가 들어 있다.
-- [ ] [예외] `AttendanceRewardTableSO.Validate` — 2일차 양이 0이면 `InvalidOperationException`을 던진다.
-- [ ] [예외] `AttendanceRewardTableSO.Validate` — 2일차 양이 -10이면 `InvalidOperationException`을 던진다.
-- [ ] [예외] `AttendanceRewardTableSO.Validate` — 2일차 양이 `double.NaN`이면 `InvalidOperationException`을 던진다.
-- [ ] [예외] `AttendanceRewardTableSO.Validate` — 2일차 양이 `double.PositiveInfinity`이면 `InvalidOperationException`을 던진다.
-- [ ] [예외] `AttendanceRewardTableSO.GetReward` — 기획 테이블에서 `day` 0이면 `ArgumentOutOfRangeException`을 던진다.
-- [ ] [예외] `AttendanceRewardTableSO.GetReward` — 기획 테이블에서 `day` 8이면 `ArgumentOutOfRangeException`을 던진다.
+- [x] [예외] `AttendanceReward.ToCurrency` — 재화 종류가 `CurrencyType.Length`이면 `ArgumentOutOfRangeException`을 던진다.
+- [x] [예외] `AttendanceReward.ToCurrency` — 재화 종류가 `(CurrencyType)99`이면 `ArgumentOutOfRangeException`을 던진다.
+- [x] [예외] `AttendanceReward.ToCurrency` — 양이 -1이면 `ArgumentOutOfRangeException`을 던진다.
+- [x] [예외] `AttendanceReward.ToCurrency` — 양이 `double.NaN`이면 `ArgumentOutOfRangeException`을 던진다.
+- [x] [예외] `AttendanceReward.ToCurrency` — 양이 `double.PositiveInfinity`이면 `ArgumentOutOfRangeException`을 던진다.
+- [x] [예외] `AttendanceRewardTableSO.Validate` — 줄이 0개면 `InvalidOperationException`을 던진다.
+- [x] [예외] `AttendanceRewardTableSO.Validate` — 기획 테이블에서 7일차 줄을 뺀 6줄이면 `InvalidOperationException`을 던진다.
+- [x] [예외] `AttendanceRewardTableSO.Validate` — 기획 테이블에 젬 10을 하나 더한 8줄이면 `InvalidOperationException`을 던진다.
+- [x] [예외] `AttendanceRewardTableSO.Validate` — 3일차 줄이 `null`이면 `InvalidOperationException`을 던진다.
+- [x] [예외] `AttendanceRewardTableSO.Validate` — 4일차 재화 종류가 `CurrencyType.Ruby`이면 `InvalidOperationException`을 던진다.
+- [x] [예외] `AttendanceRewardTableSO.Validate` — 4일차 재화 종류가 `CurrencyType.Length`이면 `InvalidOperationException`을 던진다.
+- [x] [예외] `AttendanceRewardTableSO.Validate` — 4일차 재화 종류가 `(CurrencyType)99`이면 `InvalidOperationException`을 던진다.
+- [x] [예외] `AttendanceRewardTableSO.Validate` — 4일차 재화 종류가 `CurrencyType.Ruby`이면 예외 메시지에 "4"가 들어 있다.
+- [x] [예외] `AttendanceRewardTableSO.Validate` — 2일차 양이 0이면 `InvalidOperationException`을 던진다.
+- [x] [예외] `AttendanceRewardTableSO.Validate` — 2일차 양이 -10이면 `InvalidOperationException`을 던진다.
+- [x] [예외] `AttendanceRewardTableSO.Validate` — 2일차 양이 `double.NaN`이면 `InvalidOperationException`을 던진다.
+- [x] [예외] `AttendanceRewardTableSO.Validate` — 2일차 양이 `double.PositiveInfinity`이면 `InvalidOperationException`을 던진다.
+- [x] [예외] `AttendanceRewardTableSO.GetReward` — 기획 테이블에서 `day` 0이면 `ArgumentOutOfRangeException`을 던진다.
+- [x] [예외] `AttendanceRewardTableSO.GetReward` — 기획 테이블에서 `day` 8이면 `ArgumentOutOfRangeException`을 던진다.
