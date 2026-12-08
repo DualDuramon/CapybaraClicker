@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// 출석 보상 테이블과 출석 상태를 들고, 수령에 성공하면 이벤트로 알리는 매니저.
+// 출석 보상 테이블과 출석 상태를 들고, 수령에 성공하거나 날짜가 바뀌면 이벤트로 알리는 매니저.
 public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 {
     private const string LoginSceneName = "LoginScene";
@@ -12,6 +12,9 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     private IAttendanceRepository _repository;
     private IClock _clock;
     private Attendance _attendance;
+
+    // 마지막으로 본 오늘 날짜. Awake에서 시계로 채우고 Update에서 비교한다.
+    private DateTime _lastSeenDate;
 
     // 시계가 알려 주는 오늘 날짜(시·분 없음).
     private DateTime Today => _clock.Now.Date;
@@ -53,6 +56,29 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         // 로그인한 이메일로 저장소를 정하고 저장된 출석을 불러온다. UI의 Start보다 먼저라 첫 Refresh에 반영된다.
         _repository = new PlayerPrefsAttendanceRepository(AccountManager.Instance.Email);
         _attendance = _repository.Load();
+
+        // 마지막으로 본 날짜를 지금 날짜로 채운다. 첫 프레임에 거짓 날짜 갱신이 일어나지 않게 한다.
+        _lastSeenDate = Today;
+    }
+
+    // 매 프레임 날짜가 바뀌었는지 보고, 바뀌었으면 UI에 알린다. 수령을 기록하지 않으므로 저장하지 않는다.
+    private void Update()
+    {
+        // 로그인하지 않아 출석이나 시계가 없으면 아무것도 하지 않는다.
+        if (_attendance == null || _clock == null)
+        {
+            return;
+        }
+
+        // 날짜가 그대로면 끝낸다.
+        if (Today == _lastSeenDate)
+        {
+            return;
+        }
+
+        // 바뀐 날짜를 기억하고 UI에 알린다.
+        _lastSeenDate = Today;
+        OnAttendanceChanged?.Invoke(_attendance);
     }
 
     // n일차(1~7)의 보상.

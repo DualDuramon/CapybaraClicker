@@ -97,6 +97,8 @@ public class UI_AttendanceButton : MonoBehaviour
 ## 자율 루프 결과
 
 > 2026-12-08, /tdd-auto-loop로 진행. 이 이슈는 EditMode 완료 조건이 없어 Red·Green·화면 연결·Play 확인을 건너뛰었다. 구현 코드는 만들지 않았다.
+>
+> 이후 사용자 요청으로 같은 날 이슈 5를 구현했다. 아래 표와 「사람이 확인할 것」은 그 전 상태이고, 현재 결과는 맨 아래 「구현 결과」가 맞다.
 
 | 단계 | 결과 | 비고 |
 | --- | --- | --- |
@@ -132,3 +134,49 @@ public class UI_AttendanceButton : MonoBehaviour
 ### 검증이 남긴 것
 
 없음. 검증 단계를 건너뛰었다.
+
+## 구현 결과
+
+> 2026-12-08, 사용자 요청으로 구현했다. EditMode 완료 조건이 없는 이슈라 테스트는 새로 만들지 않았다. 구현·화면 연결·Play 확인은 서브에이전트가 `unity-editor-mcp`로 했다.
+
+| 단계 | 결과 | 비고 |
+| --- | --- | --- |
+| 구현 | OK | 컴파일 오류 0, 기존 테스트 158개 통과, 스타일 검사 통과 |
+| 화면 연결 | OK | 1차는 STOP(아래 참고), 2차 OK. `GameScene` 1건 연결 |
+| Play 확인 | OK | 6개 모두 통과(그중 2개는 자정 모사) |
+| Refactor | 건너뜀 | 요청 범위가 구현까지였다 |
+| Play 재확인 | 건너뜀 | Refactor를 하지 않았다 |
+
+### 구현한 것
+
+- `AttendanceManager.cs`: `_lastSeenDate` 추가, `Awake` 끝에서 오늘 날짜로 채움, `Update`에서 날짜가 바뀌면 `_lastSeenDate`를 고치고 `OnAttendanceChanged`를 일으킴(로그인 전에는 아무것도 하지 않음, 저장하지 않음)
+- `UI_AttendanceButton.cs`: `_redDot` 추가, `Start`에서 구독·레드닷 그리기·받을 수 있으면 창 한 번 열기, `OnDestroy`에서 해제, `RefreshRedDot`
+
+### 화면 연결
+
+- [x] `Assets/00.Scenes/GameScene.unity` > HUD 인스턴스 > `TopBar/AttendanceButton` > `UI_AttendanceButton._redDot` ← `TopBar/AttendanceButton/RedDot`
+- 1차 연결은 STOP했다. `UI_AttendanceButton`이 `HUD.prefab`에는 없고 `GameScene`의 HUD 인스턴스에만 추가된 컴포넌트로 붙어 있어서 프리팹에 연결할 수 없었다. 기존 연결(`_attendanceButton`, `_popup`)도 씬에서 하고 있어서, `_redDot`도 같은 씬 컴포넌트에 연결했다. 프리팹 override는 만들지 않았고 `HUD.prefab`은 바뀌지 않았다. `UI_AttendanceButton`을 프리팹으로 옮길지는 정하지 않았다.
+
+### Play로 확인한 완료 조건
+
+- [x] 오늘 받을 보상이 있을 때 GameScene에 들어오면 출석 창이 한 번 자동으로 열리고 `RedDot`이 켜져 있다.
+  - 근거: 상태 `Claimable`, `popupOpen=true`, `redDot=true`. `CloseButton`으로 닫고 약 30프레임이 지나도 다시 열리지 않았다 / 스크린샷 `Logs/tdd-auto-loop/attendance-issue-5/play-1.png`
+- [x] 오늘 이미 받았을 때 GameScene에 들어오면 창이 열리지 않고 `RedDot`은 꺼져 있다.
+  - 근거: 상태 `ClaimedToday`, `popupOpen=false`, `redDot=false` / `play-2.png`
+- [x] `RedDot`이 켜져 있을 때 보상을 받으면 `RedDot`이 꺼진다.
+  - 근거: 누르기 전 `redDot=true`, `ClaimButton`을 눌러 Gem 0 → 10 뒤 `redDot=false` / `play-3.png`
+- [x] `LastClaimDate`가 미래라 막혔을 때 GameScene에 들어오면 `RedDot`은 꺼져 있고 창은 자동으로 열리지 않는다.
+  - 근거: 상태 `BlockedFutureDate`, `popupOpen=false`, `redDot=false` / `play-4.png`
+- [x] 오늘 받은 뒤 창을 열어 둔 채 자정이 지나면 `RedDot`이 켜지고, 열린 창은 다음 칸을 받을 수 있는 상태로 바뀌며, 창이 새로 자동으로 열리지는 않는다.
+  - 근거: **시뮬레이션** — 기기 날짜를 바꾸지 않고 `_lastSeenDate`와 수령 날짜(private 필드)를 어제로 되돌렸다. `Update`가 날짜 변화를 감지해 `redDot=true`, `ClaimButton` 활성, `Slot2 Highlight` 켜짐, `MessageText="오늘의 보상을 받으세요!"`가 됐다. 창을 닫고 다시 모사해도 창이 열리지 않았다 / `play-5.png`
+- [x] 자정 직전에 창을 열어 두었다가 자정이 지난 뒤 `ClaimButton`을 누르면 누른 시점의 날짜로 판단해 오늘 칸을 받는다.
+  - 근거: **시뮬레이션** — 위와 같은 방법. 누른 뒤 `ClaimedCount=2`, `LastClaimDate`=오늘, Gem +10(2일차 보상) / `play-6.png`
+
+### 사람이 확인할 것
+
+- [ ] 실제 시계로 자정을 넘기는 경우. 위 두 항목(자정)은 `_lastSeenDate`를 어제로 되돌려 `Update`의 날짜 비교 경로를 태운 것이고, 기기 시계가 실제로 자정을 넘는 상황은 재현하지 않았다. Windows 시각을 자정 직전으로 맞추고 출석 창을 열어 둔 채 자정이 지나, `RedDot`이 켜지고 창이 다음 칸을 받을 수 있는 상태로 바뀌며 새로 열리지 않는지 본다. 그 뒤 `ClaimButton`을 눌러 오늘 칸을 받는지 본다.
+
+### 남긴 것
+
+- Refactor와 Play 재확인을 하지 않았다. 필요하면 `/tdd-refactor attendance 5`로 하고, 코드를 바꾸면 Play를 다시 확인한다.
+- `UI_AttendanceButton`이 `HUD.prefab`이 아닌 씬 인스턴스에만 있다. 프리팹으로 옮길지 정하지 않았다.

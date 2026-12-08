@@ -991,6 +991,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceButton
   _attendanceButton: {fileID: 272225587}
   _popup: {fileID: 1994312257}
+  _redDot: {fileID: 272225588}
 --- !u!114 &272225587 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 5208946201157087590, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
@@ -1002,6 +1003,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!1 &272225588 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2526500252365705811, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
+  m_PrefabInstance: {fileID: 272225583}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &455975861
 GameObject:
   m_ObjectHideFlags: 0
