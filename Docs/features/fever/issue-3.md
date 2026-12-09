@@ -54,26 +54,26 @@ public sealed class FeverController : MonoBehaviour
 
 ### 정상
 
-- [ ] [정상] `FeverClock.GetPlayTimeSeconds` — 플레이 시작 후 일시정지가 없고 원시 시각이 104초이면 플레이 시각은 104초다.
-- [ ] [정상] `FeverClock.TrySetPaused` — 104초에 백그라운드로 들어가면 `true`를 반환한다.
-- [ ] [정상] `FeverClock.GetPlayTimeSeconds` — 104초에 백그라운드로 들어가고 원시 시각이 114초이면 플레이 시각은 104초로 유지된다.
-- [ ] [정상] `FeverClock.TrySetPaused` — 104초에 멈춘 뒤 124초에 복귀하면 `true`를 반환한다.
-- [ ] [정상] `FeverClock.GetPlayTimeSeconds` — 104초에 멈추고 124초에 복귀하면 플레이 시각은 104초다.
-- [ ] [정상] `FeverState.RemainingSeconds` — 100초에 피버를 발동하고 104~124초의 백그라운드 시간을 제외하면 복귀 직후 6초가 남는다.
-- [ ] [정상] `FeverState.GaugeRatio` — 100초에 피버를 발동하고 104~124초의 백그라운드 시간을 제외하면 복귀 직후 비율은 0.6이다.
+- [x] [정상] `FeverClock.GetPlayTimeSeconds` — 플레이 시작 후 일시정지가 없고 원시 시각이 104초이면 플레이 시각은 104초다.
+- [x] [정상] `FeverClock.TrySetPaused` — 104초에 백그라운드로 들어가면 `true`를 반환한다.
+- [x] [정상] `FeverClock.GetPlayTimeSeconds` — 104초에 백그라운드로 들어가고 원시 시각이 114초이면 플레이 시각은 104초로 유지된다.
+- [x] [정상] `FeverClock.TrySetPaused` — 104초에 멈춘 뒤 124초에 복귀하면 `true`를 반환한다.
+- [x] [정상] `FeverClock.GetPlayTimeSeconds` — 104초에 멈추고 124초에 복귀하면 플레이 시각은 104초다.
+- [x] [정상] `FeverState.RemainingSeconds` — 100초에 피버를 발동하고 104~124초의 백그라운드 시간을 제외하면 복귀 직후 6초가 남는다.
+- [x] [정상] `FeverState.GaugeRatio` — 100초에 피버를 발동하고 104~124초의 백그라운드 시간을 제외하면 복귀 직후 비율은 0.6이다.
 
 ### 경계
 
-- [ ] [경계] `FeverState.IsActive` — 104~124초에 백그라운드에 있었고 복귀 후 6초가 지나 원시 시각이 130초가 되면, 100초에 발동한 피버는 종료 상태다.
-- [ ] [경계] `FeverState.GaugeRatio` — 104~124초에 백그라운드에 있었고 복귀 후 6초가 지나면 게이지 비율은 0이다.
-- [ ] [경계] `FeverClock.GetPlayTimeSeconds` — 104~124초와 126~129초에 백그라운드에 있었다면 원시 시각 130초에서 플레이 시각은 107초다.
+- [x] [경계] `FeverState.IsActive` — 104~124초에 백그라운드에 있었고 복귀 후 6초가 지나 원시 시각이 130초가 되면, 100초에 발동한 피버는 종료 상태다.
+- [x] [경계] `FeverState.GaugeRatio` — 104~124초에 백그라운드에 있었고 복귀 후 6초가 지나면 게이지 비율은 0이다.
+- [x] [경계] `FeverClock.GetPlayTimeSeconds` — 104~124초와 126~129초에 백그라운드에 있었다면 원시 시각 130초에서 플레이 시각은 107초다.
 
 ### 예외
 
-- [ ] [예외] `FeverClock.GetPlayTimeSeconds` — −1이나 `double.NaN`을 넘기면 각 입력에 `ArgumentOutOfRangeException`을 던진다.
-- [ ] [예외] `FeverClock.TrySetPaused` — −1이나 `double.PositiveInfinity`를 넘기면 각 입력에 `ArgumentOutOfRangeException`을 던진다.
-- [ ] [예외] `FeverClock.TrySetPaused` — 104초에 이미 멈춘 상태에서 110초에 중복 일시정지 신호가 들어오면 `false`이고 시작점은 104초다.
-- [ ] [예외] `FeverClock.TrySetPaused` — 124초에 복귀한 상태에서 126초에 중복 복귀 신호가 들어오면 `false`이고 총 제외 시간은 20초다.
+- [x] [예외] `FeverClock.GetPlayTimeSeconds` — −1이나 `double.NaN`을 넘기면 각 입력에 `ArgumentOutOfRangeException`을 던진다.
+- [x] [예외] `FeverClock.TrySetPaused` — −1이나 `double.PositiveInfinity`를 넘기면 각 입력에 `ArgumentOutOfRangeException`을 던진다.
+- [x] [예외] `FeverClock.TrySetPaused` — 104초에 이미 멈춘 상태에서 110초에 중복 일시정지 신호가 들어오면 `false`이고 시작점은 104초다.
+- [x] [예외] `FeverClock.TrySetPaused` — 124초에 복귀한 상태에서 126초에 중복 복귀 신호가 들어오면 `false`이고 총 제외 시간은 20초다.
 
 ### EditMode 완료 조건 대조
 
@@ -81,3 +81,38 @@ public sealed class FeverController : MonoBehaviour
 | --- | --- |
 | 4초 경과 후 20초 백그라운드, 복귀 시 6초와 60% | 정상의 104초 정지·124초 복귀 및 `RemainingSeconds`, `GaugeRatio` |
 | 복귀 후 6초가 지나면 종료 및 게이지 0 | 경계의 원시 시각 130초에 피버 종료·비율 0 |
+
+## 자율 루프 결과
+
+> 2026-12-09, 기존 작업 트리를 보존하며 진행. 실제 일시정지와 복귀를 연속 호출하는 통합 테스트를 추가했다.
+
+| 단계 | 결과 | 비고 |
+| --- | --- | --- |
+| 시나리오 | OK | 14개, EditMode 조건 2개 대응 |
+| Red | OK | 신규 14개 구현 없음, 기존 218개 통과 |
+| Green | OK | 컴파일 오류 0, 테스트 232개와 lint 통과 |
+| 화면 연결 | 건너뜀 | 기존 컨트롤러 연결 재사용 |
+| 완료 조건 검증 | OK | 통합 테스트 보완 후 EditMode 2/2, 전체 233개 통과 |
+| Play 확인 | OK | 실기기 미연결로 3개 확인 못 함 |
+| Refactor | OK | 반영 0개, 테스트 233개와 lint 통과 |
+| Play 재확인 | 건너뜀 | 반영된 리팩터 없음 |
+
+### 화면 연결
+
+- 기존 연결 재사용, 추가 작업 없음.
+
+### Play로 확인한 완료 조건
+
+- 없음. 실기기가 연결되지 않아 실제 앱 상태 전환을 확인하지 못했다.
+
+### 사람이 확인할 것
+
+- [ ] 피버 중 앱을 10초 넘게 백그라운드에 둔 뒤 복귀해 배너와 게이지가 직전 수준에서 이어지는지 확인.
+- [ ] 복귀 직후 직접 타격의 2배 대미지와 남은 시간 만료 후 배너 숨김 및 0% 확인.
+- [ ] 피버 중 백그라운드에서 기기 날짜를 변경한 뒤 복귀해 게이지가 직전 수준에서 이어지는지 확인.
+  - 확인 못 한 이유: 실제 앱 전환과 날짜 변경을 검증할 실기기가 연결되지 않았다.
+
+### 검증이 남긴 것
+
+- 경계 빈 곳: 없음.
+- 더할 시나리오: 없음.

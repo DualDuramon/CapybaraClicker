@@ -1,10 +1,11 @@
-﻿using System;
+using System;
 using UnityEngine;
 
 // 단조 증가 시계로 피버 상태와 변경 이벤트를 관리한다.
 public sealed class FeverController : MonoBehaviour
 {
     [SerializeField] private FeverConfig _config;
+    private readonly FeverClock _clock = new FeverClock();
     private FeverState _state;
     public IReadOnlyFeverState State => _state;
     public event Action OnFeverChanged;
@@ -29,7 +30,15 @@ public sealed class FeverController : MonoBehaviour
     private double GetPlayTimeSeconds()
     {
         // 기기 날짜에 영향받지 않는 경과 시간을 사용한다.
-        return Time.realtimeSinceStartupAsDouble;
+        return _clock.GetPlayTimeSeconds(Time.realtimeSinceStartupAsDouble);
+    }
+
+    private void OnApplicationPause(bool isPaused)
+    {
+        // 전환 시각을 기록하고 보정된 시각으로 현재 상태를 갱신한다.
+        double now = Time.realtimeSinceStartupAsDouble;
+        if (!_clock.TrySetPaused(isPaused, now)) return;
+        if (_state != null && _state.TryAdvance(_clock.GetPlayTimeSeconds(now))) OnFeverChanged?.Invoke();
     }
 
     public double GetHitMultiplier(ClickType clickType)
