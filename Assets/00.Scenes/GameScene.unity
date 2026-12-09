@@ -552,14 +552,6 @@ PrefabInstance:
       value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 1292213493934453285, guid: d9e9631170e8e42698c318b495952cd6, type: 3}
-      propertyPath: m_SizeDelta.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1292213493934453285, guid: d9e9631170e8e42698c318b495952cd6, type: 3}
-      propertyPath: m_SizeDelta.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1292213493934453285, guid: d9e9631170e8e42698c318b495952cd6, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
       objectReference: {fileID: 0}
@@ -607,6 +599,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2454546981082667272, guid: d9e9631170e8e42698c318b495952cd6, type: 3}
+      propertyPath: _popup
+      value: 
+      objectReference: {fileID: 1040241141}
     - target: {fileID: 7701669497036916922, guid: d9e9631170e8e42698c318b495952cd6, type: 3}
       propertyPath: m_Name
       value: UI_RouletteButton
@@ -621,6 +617,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 1292213493934453285, guid: d9e9631170e8e42698c318b495952cd6, type: 3}
   m_PrefabInstance: {fileID: 264380650}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &264380652 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2454546981082667272, guid: d9e9631170e8e42698c318b495952cd6, type: 3}
+  m_PrefabInstance: {fileID: 264380650}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98bab125715b5084a93cb27868067d83, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI_RouletteButton
 --- !u!1001 &272225583
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1730,6 +1737,14 @@ PrefabInstance:
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
+    - target: {fileID: 1814889252115075789, guid: 9aa1823a372e74f0d83d8c2de3cc1ad3, type: 3}
+      propertyPath: _currency
+      value: 
+      objectReference: {fileID: 1769341622}
+    - target: {fileID: 1814889252115075789, guid: 9aa1823a372e74f0d83d8c2de3cc1ad3, type: 3}
+      propertyPath: _rouletteButton
+      value: 
+      objectReference: {fileID: 264380652}
     - target: {fileID: 2418054879526438574, guid: 9aa1823a372e74f0d83d8c2de3cc1ad3, type: 3}
       propertyPath: m_RenderMode
       value: 0
@@ -1880,6 +1895,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 6230326394295344724, guid: 9aa1823a372e74f0d83d8c2de3cc1ad3, type: 3}
   m_PrefabInstance: {fileID: 1040241139}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1040241141 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1814889252115075789, guid: 9aa1823a372e74f0d83d8c2de3cc1ad3, type: 3}
+  m_PrefabInstance: {fileID: 1040241139}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d27faca80a9b4814bbe99298df90b019, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI_RoulettePopup
 --- !u!1 &1054458043 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 97251819901635903, guid: 4ced09bd9296043bdb27a59093ee7ae1, type: 3}
@@ -1936,6 +1962,51 @@ MonoBehaviour:
   _angerVfxPrefab: {fileID: 9187150355916374938, guid: b3fe7e3588a69dd43b261cce96a5f26a, type: 3}
   _anchor: {fileID: 1818918790}
   _chancePercent: 30
+--- !u!1 &1078927888
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1078927889}
+  - component: {fileID: 1078927890}
+  m_Layer: 0
+  m_Name: RouletteManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1078927889
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1078927888}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1193926421}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1078927890
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1078927888}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8676a6a2f340ee143b277d7a4e9b1e81, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RouletteManager
+  _table: {fileID: 11400000, guid: a8403e6b6868bf447af16a1f664a5384, type: 2}
 --- !u!1 &1174622370
 GameObject:
   m_ObjectHideFlags: 0
@@ -2013,6 +2084,7 @@ Transform:
   - {fileID: 1174622371}
   - {fileID: 784807505}
   - {fileID: 119236999}
+  - {fileID: 1078927889}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1307368376
