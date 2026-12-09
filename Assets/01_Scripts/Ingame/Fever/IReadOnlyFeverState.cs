@@ -3,4 +3,7 @@ public interface IReadOnlyFeverState
 {
     int ChargedHits { get; }
     double ChargeRatio { get; }
+    bool IsActive { get; }
+    double RemainingSeconds { get; }
+    double GaugeRatio { get; }
 }

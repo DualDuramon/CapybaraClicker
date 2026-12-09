@@ -99,42 +99,42 @@ public sealed class UI_FeverGauge : MonoBehaviour
 
 ### 정상
 
-- [ ] [정상] `FeverState` 생성자 — 30회·10초·2배 값으로 시작하면 피버가 비활성 상태다.
-- [ ] [정상] `FeverState.TryApplyHit` — 29회 충전 후 100초에 직접 타격하면 표시 상태가 바뀌어 `true`를 반환한다.
-- [ ] [정상] `FeverState.IsActive` — 29회 충전 후 100초에 직접 타격하면 활성 상태가 된다.
-- [ ] [정상] `FeverState.RemainingSeconds` — 30번째 직접 타격을 100초에 처리한 직후 남은 시간은 10초다.
-- [ ] [정상] `FeverState.TryApplyHit` — 30번째 직접 타격의 `damageMultiplier`는 2다.
-- [ ] [정상] `FeverState.TryApplyHit` — 100초에 발동한 후 103초에 직접 타격하면 해당 타격의 배율은 2다.
-- [ ] [정상] `FeverState.TryApplyHit` — 100초에 발동한 후 103초에 자동 타격하면 해당 타격의 배율은 2다.
-- [ ] [정상] `FeverState.ChargedHits` — 100초에 발동한 후 103초에 직접 또는 자동 타격해도 타격 직전의 충전 횟수를 유지한다.
-- [ ] [정상] `FeverState.RemainingSeconds` — 100초에 발동하고 103초에 직접 또는 자동 타격한 뒤 105초까지 진행하면 남은 시간이 5초다.
-- [ ] [정상] `FeverState.TryAdvance` — 100초에 발동한 후 105초로 갱신하면 `true`를 반환한다.
-- [ ] [정상] `FeverState.GaugeRatio` — 100초에 발동한 후 105초로 갱신하면 비율은 1/2이다.
-- [ ] [정상] `UI_FeverGauge.GetDisplayPercent` — 충전 중인 29/30의 비율을 읽으면 96을 반환한다.
-- [ ] [정상] `UI_FeverGauge.GetDisplayPercent` — 피버 중인 1/2의 비율을 읽으면 50을 반환한다.
+- [x] [정상] `FeverState` 생성자 — 30회·10초·2배 값으로 시작하면 피버가 비활성 상태다.
+- [x] [정상] `FeverState.TryApplyHit` — 29회 충전 후 100초에 직접 타격하면 표시 상태가 바뀌어 `true`를 반환한다.
+- [x] [정상] `FeverState.IsActive` — 29회 충전 후 100초에 직접 타격하면 활성 상태가 된다.
+- [x] [정상] `FeverState.RemainingSeconds` — 30번째 직접 타격을 100초에 처리한 직후 남은 시간은 10초다.
+- [x] [정상] `FeverState.TryApplyHit` — 30번째 직접 타격의 `damageMultiplier`는 2다.
+- [x] [정상] `FeverState.TryApplyHit` — 100초에 발동한 후 103초에 직접 타격하면 해당 타격의 배율은 2다.
+- [x] [정상] `FeverState.TryApplyHit` — 100초에 발동한 후 103초에 자동 타격하면 해당 타격의 배율은 2다.
+- [x] [정상] `FeverState.ChargedHits` — 100초에 발동한 후 103초에 직접 또는 자동 타격해도 타격 직전의 충전 횟수를 유지한다.
+- [x] [정상] `FeverState.RemainingSeconds` — 100초에 발동하고 103초에 직접 또는 자동 타격한 뒤 105초까지 진행하면 남은 시간이 5초다.
+- [x] [정상] `FeverState.TryAdvance` — 100초에 발동한 후 105초로 갱신하면 `true`를 반환한다.
+- [x] [정상] `FeverState.GaugeRatio` — 100초에 발동한 후 105초로 갱신하면 비율은 1/2이다.
+- [x] [정상] `UI_FeverGauge.GetDisplayPercent` — 충전 중인 29/30의 비율을 읽으면 96을 반환한다.
+- [x] [정상] `UI_FeverGauge.GetDisplayPercent` — 피버 중인 1/2의 비율을 읽으면 50을 반환한다.
 
 ### 경계
 
-- [ ] [경계] `FeverState.GaugeRatio` — 발동 직후 게이지 비율은 1이다.
-- [ ] [경계] `UI_FeverGauge.GetDisplayPercent` — 발동 직후 전체 비율을 읽으면 100을 반환한다.
-- [ ] [경계] `UI_FeverGauge.GetDisplayPercent` — 지속 시간이 10초인 피버에 0.05초 남았으면 1을 반환한다.
-- [ ] [경계] `FeverState.TryAdvance` — 100초에 발동한 즉시 같은 시각 100초로 다시 갱신하면 `false`를 반환한다.
-- [ ] [경계] `FeverState.TryAdvance` — 100초에 발동하고 타격 없이 110초로 갱신하면 게이지가 0이 된다.
-- [ ] [경계] `FeverState.IsActive` — 100초에 발동하고 110초에 자동 타격하면 비활성 상태가 된다.
-- [ ] [경계] `FeverState.ChargedHits` — 100초에 발동하고 110초에 자동 타격하면 충전량은 0회다.
-- [ ] [경계] `FeverState.TryApplyHit` — 100초에 발동하고 110초에 자동 또는 직접 타격하면 해당 타격의 배율은 1이다.
-- [ ] [경계] `FeverState.ChargedHits` — 100초에 발동하고 110초에 직접 타격하면 다음 충전은 1회다.
+- [x] [경계] `FeverState.GaugeRatio` — 발동 직후 게이지 비율은 1이다.
+- [x] [경계] `UI_FeverGauge.GetDisplayPercent` — 발동 직후 전체 비율을 읽으면 100을 반환한다.
+- [x] [경계] `UI_FeverGauge.GetDisplayPercent` — 지속 시간이 10초인 피버에 0.05초 남았으면 1을 반환한다.
+- [x] [경계] `FeverState.TryAdvance` — 100초에 발동한 즉시 같은 시각 100초로 다시 갱신하면 `false`를 반환한다.
+- [x] [경계] `FeverState.TryAdvance` — 100초에 발동하고 타격 없이 110초로 갱신하면 게이지가 0이 된다.
+- [x] [경계] `FeverState.IsActive` — 100초에 발동하고 110초에 자동 타격하면 비활성 상태가 된다.
+- [x] [경계] `FeverState.ChargedHits` — 100초에 발동하고 110초에 자동 타격하면 충전량은 0회다.
+- [x] [경계] `FeverState.TryApplyHit` — 100초에 발동하고 110초에 자동 또는 직접 타격하면 해당 타격의 배율은 1이다.
+- [x] [경계] `FeverState.ChargedHits` — 100초에 발동하고 110초에 직접 타격하면 다음 충전은 1회다.
 
 ### 예외
 
-- [ ] [예외] `FeverState` 생성자 — 나머지 입력이 정상일 때 필요한 횟수가 0이면 `ArgumentOutOfRangeException`을 던진다.
-- [ ] [예외] `FeverState` 생성자 — 나머지 입력이 정상일 때 지속 시간이 0 또는 `double.NaN`이면 각 입력에 `ArgumentOutOfRangeException`을 던진다.
-- [ ] [예외] `FeverState` 생성자 — 나머지 입력이 정상일 때 배율이 1 또는 `double.PositiveInfinity`이면 각 입력에 `ArgumentOutOfRangeException`을 던진다.
-- [ ] [예외] `FeverState.TryAdvance` — 시각으로 −1 또는 `double.NaN`을 넘기면 각 입력에 `ArgumentOutOfRangeException`을 던진다.
-- [ ] [예외] `FeverState.TryApplyHit` — 직접 타격과 함께 시각으로 −1 또는 `double.PositiveInfinity`를 넘기면 각 입력에 `ArgumentOutOfRangeException`을 던진다.
-- [ ] [예외] `FeverState.TryApplyHit` — 발동 후 1초에 `(ClickType)99`를 넘기면 배율은 1이다.
-- [ ] [예외] `FeverState.ChargedHits` — 충전량 1회일 때 `(ClickType)99`를 넘기면 충전량이 1회로 유지된다.
-- [ ] [예외] `UI_FeverGauge.GetDisplayPercent` — 상태가 `null`이면 0을 반환한다.
+- [x] [예외] `FeverState` 생성자 — 나머지 입력이 정상일 때 필요한 횟수가 0이면 `ArgumentOutOfRangeException`을 던진다.
+- [x] [예외] `FeverState` 생성자 — 나머지 입력이 정상일 때 지속 시간이 0 또는 `double.NaN`이면 각 입력에 `ArgumentOutOfRangeException`을 던진다.
+- [x] [예외] `FeverState` 생성자 — 나머지 입력이 정상일 때 배율이 1 또는 `double.PositiveInfinity`이면 각 입력에 `ArgumentOutOfRangeException`을 던진다.
+- [x] [예외] `FeverState.TryAdvance` — 시각으로 −1 또는 `double.NaN`을 넘기면 각 입력에 `ArgumentOutOfRangeException`을 던진다.
+- [x] [예외] `FeverState.TryApplyHit` — 직접 타격과 함께 시각으로 −1 또는 `double.PositiveInfinity`를 넘기면 각 입력에 `ArgumentOutOfRangeException`을 던진다.
+- [x] [예외] `FeverState.TryApplyHit` — 발동 후 1초에 `(ClickType)99`를 넘기면 배율은 1이다.
+- [x] [예외] `FeverState.ChargedHits` — 충전량 1회일 때 `(ClickType)99`를 넘기면 충전량이 1회로 유지된다.
+- [x] [예외] `UI_FeverGauge.GetDisplayPercent` — 상태가 `null`이면 0을 반환한다.
 
 ### EditMode 완료 조건 대조
 
@@ -146,3 +146,67 @@ public sealed class UI_FeverGauge : MonoBehaviour
 | 0.05초 남았을 때 1% | 경계의 `GetDisplayPercent` |
 | 정확히 10초에 자동 타격하면 종료·0회·1배 | 경계의 110초 자동 타격 |
 | 정확히 10초에 직접 타격하면 1배로 다음 충전 1회 | 경계의 110초 직접 타격 |
+
+## 자율 루프 STOP
+
+- 일시: 2026-12-09
+- 단계: 사전 점검
+- 이유: 작업 트리가 비어 있지 않다.
+- 지난 단계: 없음. 이슈 1 커밋 `c0ba573` 완료 후 이슈 2를 시작했다.
+- 작업 트리 (`git status --porcelain`):
+  - ` M Assets/00.Scenes/GameScene.unity`
+  - ` M "Assets/06_Font/LilitaOne SDF.asset"`
+  - `?? Assets/02_Prefab/UI/UI_RouletteButton.prefab`
+  - `?? Assets/02_Prefab/UI/UI_RouletteButton.prefab.meta`
+  - `?? Assets/02_Prefab/UI/UI_RoulettePopup.prefab`
+  - `?? Assets/02_Prefab/UI/UI_RoulettePopup.prefab.meta`
+  - `?? Assets/03_Sprite/UI/Icon/UI_ic_Roulette.png`
+  - `?? Assets/03_Sprite/UI/Icon/UI_ic_Roulette.png.meta`
+  - `?? Assets/03_Sprite/UI/Roulette.meta`
+  - `?? Assets/03_Sprite/UI/Roulette/`
+  - `?? Docs/features/roullet/`
+
+## 자율 루프 STOP
+
+- 일시: 2026-12-09
+- 단계: Red
+- 이유: 이슈 문서는 구현된 `FeverState(int requiredHits)` 생성자를 세 인자 생성자로 변경하고 기존 테스트 변경을 요구하지만, Red 단계는 구현된 멤버의 시그니처 변경 시 중단한다.
+- 지난 단계: 기존 작업 트리 변경을 보존하며 사용자 지시로 재개, 시나리오 OK (30개, EditMode 조건 6개 대응).
+- 작업 트리: `Docs/features/fever/issue-2.md` 시나리오 변경과 기존 씬·폰트·룰렛 관련 변경이 커밋되지 않은 상태다. Red에서 코드나 테스트는 수정하지 않았다.
+
+## 자율 루프 결과
+
+> 2026-12-09, 사용자 지시에 따라 기존 변경을 보존하며 진행. 기존 단일 인자 생성자와 충전 API는 호환성을 위해 유지하고 피버 타격 경로를 추가했다.
+
+| 단계 | 결과 | 비고 |
+| --- | --- | --- |
+| 시나리오 | OK | 30개, EditMode 조건 6개 대응 |
+| Red | OK | 신규 30개 구현 없음, 기존 188개 통과 |
+| Green | OK | 컴파일 오류 0, 테스트 218개와 lint 통과 |
+| 화면 연결 | 건너뜀 | 이슈 1 연결 재사용 |
+| 완료 조건 검증 | OK | EditMode 6/6 |
+| Play 확인 | OK | 통과 1, 확인 못 함 4 |
+| Refactor | OK | 반영 0개, 테스트 218개와 lint 통과 |
+| Play 재확인 | 건너뜀 | 반영된 리팩터 없음 |
+
+### 화면 연결
+
+- 기존 연결 재사용, 추가 작업 없음.
+
+### Play로 확인한 완료 조건
+
+- [x] 피버가 활성화되면 배너가 표시되고 게이지가 감소한다.
+  - 근거: 100%에서 25%로 감소하며 FEVER MODE 표시 / `Logs/tdd-auto-loop/fever-issue-2/play-3.png`
+
+### 사람이 확인할 것
+
+- [ ] 30번째 직접 타격의 배너와 골드·대미지 2배.
+- [ ] 피버 중 직접 타격과 자동 타격 각각의 골드·대미지 2배.
+- [ ] 출석 팝업을 연 채 10초가 지난 뒤 표시 초기화.
+- [ ] 피버 종료 직후 직접 타격의 기본 대미지와 3% 충전.
+  - 확인 못 한 이유: Unity 포인터 시뮬레이션 입력이 전달되지 않았다.
+
+### 검증이 남긴 것
+
+- 경계 빈 곳: 설정 오류 또는 컨트롤러 누락 시 기본 타격 경로의 별도 자동 테스트.
+- 더할 시나리오: 직접 타격 30회를 실제로 처리한 후 시간 경계 확인.

@@ -1,28 +1,23 @@
-using UnityEngine;
+﻿using UnityEngine;
 
-//Click시 Capybara가 Hitted되게
+// 타격에 피버 배율을 적용하고 골드와 피격 연출을 처리한다.
 public class Capybara : MonoBehaviour
 {
     [SerializeField] private FeverController _feverController;
-
     [Header("피격 연출")]
     [SerializeField] private FeedbackContainer _hitFeedback;
 
     public void Hit(ClickInfo info)
     {
-        // 직접 타격이면 피버 게이지를 충전한다.
-        if (_feverController != null)
-        {
-            _feverController.TryCharge(info.ClickType);
-        }
+        // 원래 위치와 타격 종류를 유지한 최종 대미지를 만든다.
+        double multiplier = _feverController != null ? _feverController.GetHitMultiplier(info.ClickType) : 1;
+        ClickInfo finalInfo = new ClickInfo(info.Damage * multiplier, info.HitPosition, info.ClickType);
 
-        //때린 대미지만큼 골드를 얻는다. 잘못된 값이면 경고만 남긴다.
-        if (!CurrencyManager.Instance.TryAddCurrency(CurrencyType.Gold, info.Damage))
+        // 최종 대미지를 골드와 피격 연출에 전달한다.
+        if (!CurrencyManager.Instance.TryAddCurrency(CurrencyType.Gold, finalInfo.Damage))
         {
-            Debug.LogWarning($"골드를 더하지 못했다. damage : {info.Damage}");
+            Debug.LogWarning($"골드를 더하지 못했다. damage : {finalInfo.Damage}");
         }
-
-        //클릭 정보를 넘겨 피격 연출을 재생한다.
-        _hitFeedback.Play(info);
+        _hitFeedback.Play(finalInfo);
     }
 }
