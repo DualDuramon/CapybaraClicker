@@ -17,7 +17,7 @@ public class TextRequestTest : MonoBehaviour
         // Http(hyper text transfer protocol) 웹 서버는 요청(request)를 보내면 응답(response)를 주는 약속을 가지고 있다,
 
         //1. 주소로 보낼 요청 객체를 만든다.
-        UnityWebRequest request = UnityWebRequestTexture.GetTexture(_url);
+        UnityWebRequest request = UnityWebRequest.Get(_url);
 
         //2. 요청을 보내고 응답을 비동기로 기다린다.(함수를 실행한다.)
         yield return request.SendWebRequest();
