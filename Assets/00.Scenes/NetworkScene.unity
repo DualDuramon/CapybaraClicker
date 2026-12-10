@@ -512,7 +512,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26718303760a1e94caaa4be4f43928ad, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TextRequestTest
-  _url: http://10.20.0.3:8000/hello
+  _url: http://10.20.0.19:8000/table/attendance_reward
 --- !u!4 &1141688442
 Transform:
   m_ObjectHideFlags: 0
