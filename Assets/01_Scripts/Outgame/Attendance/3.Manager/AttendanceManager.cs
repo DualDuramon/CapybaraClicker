@@ -1,17 +1,23 @@
 using System;
+using System.Collections;
 using UnityEngine;
+using UnityEngine.Networking;
 using UnityEngine.SceneManagement;
 
 // 출석 보상 테이블과 출석 상태를 들고, 수령에 성공하거나 날짜가 바뀌면 이벤트로 알리는 매니저.
 public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 {
     private const string LoginSceneName = "LoginScene";
+    private const int RewardTableTimeoutSeconds = 10;
 
-    [SerializeField] private AttendanceRewardTableSO _rewardTable;
+    [SerializeField] private string _rewardTableUrl = "http://10.20.0.19:8000/table/attendance_reward";
 
     private IAttendanceRepository _repository;
     private IClock _clock;
     private Attendance _attendance;
+    private AttendanceRewardTable _rewardTable;
+
+    public bool IsReady => _attendance != null && _rewardTable != null;
 
     // 마지막으로 본 오늘 날짜. Awake에서 시계로 채우고 Update에서 비교한다.
     private DateTime _lastSeenDate;
@@ -22,7 +28,7 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     // 출석이 바뀌면 알린다. UI는 이 이벤트를 구독하고, 매니저는 UI를 모른다.
     public event Action<IReadOnlyAttendance> OnAttendanceChanged;
 
-    // 테이블 연결을 확인·검사하고 시계를 만든 뒤, 로그인한 계정의 저장된 출석을 불러온다. UI의 Start보다 먼저 끝난다.
+    // 시계를 만들고 로그인한 계정의 출석 기록을 UI가 시작되기 전에 불러온다.
     protected override void Awake()
     {
         base.Awake();
@@ -32,15 +38,6 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         {
             return;
         }
-
-        // 테이블이 연결되지 않았으면 보상을 줄 수 없다.
-        if (_rewardTable == null)
-        {
-            throw new InvalidOperationException("AttendanceManager에 AttendanceRewardTableSO가 연결되지 않았습니다.");
-        }
-
-        // 테이블이 출석 규칙에 맞는지 검사한다. 잘못된 값은 화면에 나오기 전에 예외로 드러난다.
-        _rewardTable.Validate();
 
         // 시계를 만든다.
         _clock = new SystemClock();
@@ -59,6 +56,63 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
         // 마지막으로 본 날짜를 지금 날짜로 채운다. 첫 프레임에 거짓 날짜 갱신이 일어나지 않게 한다.
         _lastSeenDate = Today;
+    }
+
+    // 로그인한 게임 씬에서 보상 테이블을 비동기로 한 번 불러온다.
+    private void Start()
+    {
+        // 중복 인스턴스나 로그인 씬으로 돌아가는 경우에는 요청하지 않는다.
+        if (Instance == this && _attendance != null)
+        {
+            StartCoroutine(LoadRewardTable());
+        }
+    }
+
+    // 서버 응답을 검증하고 사용 가능한 상태가 되면 UI에 알린다.
+    private IEnumerator LoadRewardTable()
+    {
+        // Inspector에서 입력한 HTTP 주소가 유효한지 확인한다.
+        if (!Uri.TryCreate(_rewardTableUrl, UriKind.Absolute, out Uri url) ||
+            (url.Scheme != Uri.UriSchemeHttp && url.Scheme != Uri.UriSchemeHttps))
+        {
+            Debug.LogWarning($"출석 보상 CSV 다운로드 실패. 유효한 HTTP 주소가 필요합니다. ({_rewardTableUrl})", this);
+            yield break;
+        }
+
+        // 응답을 기다리는 동안 게임 플레이는 계속된다.
+        using UnityWebRequest request = UnityWebRequest.Get(url);
+        request.timeout = RewardTableTimeoutSeconds;
+        UnityWebRequestAsyncOperation operation;
+        try
+        {
+            operation = request.SendWebRequest();
+        }
+        catch (InvalidOperationException exception)
+        {
+            Debug.LogWarning($"출석 보상 CSV 다운로드 실패. ({url}) {exception.Message}", this);
+            yield break;
+        }
+
+        yield return operation;
+
+        if (request.result != UnityWebRequest.Result.Success)
+        {
+            Debug.LogWarning($"출석 보상 CSV 다운로드 실패. ({url}) HTTP {request.responseCode} {request.error}", this);
+            yield break;
+        }
+
+        // 모두 검증된 보상만 저장한다. 파싱 실패 시에는 출석을 잠근 상태로 둔다.
+        try
+        {
+            _rewardTable = AttendanceRewardTable.Parse(request.downloadHandler.text);
+        }
+        catch (FormatException exception)
+        {
+            Debug.LogWarning($"출석 보상 CSV 파싱 실패. ({url}) {exception.Message}", this);
+            yield break;
+        }
+
+        OnAttendanceChanged?.Invoke(_attendance);
     }
 
     // 매 프레임 날짜가 바뀌었는지 보고, 바뀌었으면 UI에 알린다. 수령을 기록하지 않으므로 저장하지 않는다.
@@ -84,6 +138,11 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     // n일차(1~7)의 보상.
     public Currency GetReward(int day)
     {
+        if (!IsReady)
+        {
+            throw new InvalidOperationException("출석 보상 테이블이 준비되지 않았습니다.");
+        }
+
         // 일차 범위 검사와 읽기는 테이블에 맡긴다.
         return _rewardTable.GetReward(day);
     }
@@ -120,7 +179,7 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     public bool TryClaim()
     {
         // 누른 시점의 날짜로 수령을 시도하고, 받을 수 없으면 알리지 않고 끝낸다.
-        if (!_attendance.TryClaim(Today))
+        if (!IsReady || !_attendance.TryClaim(Today))
         {
             return false;
         }

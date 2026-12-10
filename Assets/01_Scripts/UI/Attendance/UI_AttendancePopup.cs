@@ -20,8 +20,12 @@ public class UI_AttendancePopup : MonoBehaviour
     // 창을 연다. 루트 오브젝트를 켠다.
     public void Open()
     {
-        // 꺼져 있던 창을 켠다. 처음 켤 때 Start가 불려 칸을 채운다.
-        gameObject.SetActive(true);
+        // 테이블이 준비된 뒤 처음 켤 때 Start가 불려 칸을 채운다.
+        AttendanceManager manager = AttendanceManager.Instance;
+        if (manager != null && manager.IsReady)
+        {
+            gameObject.SetActive(true);
+        }
     }
 
     // 칸마다 GetReward(day)를 받아 그리고, 닫기·수령 버튼을 연결하고, 출석 변경을 구독해 처음 한 번 그린다.

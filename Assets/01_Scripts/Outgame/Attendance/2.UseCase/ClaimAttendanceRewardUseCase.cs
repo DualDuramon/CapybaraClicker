@@ -7,7 +7,8 @@ public class ClaimAttendanceRewardUseCase
     public bool CanExecute()
     {
         // 오늘 받을 수 있는 상태가 아니면 실행할 수 없다.
-        if (AttendanceManager.Instance.GetStatus() != AttendanceStatus.Claimable)
+        AttendanceManager attendance = AttendanceManager.Instance;
+        if (attendance == null || !attendance.IsReady || attendance.GetStatus() != AttendanceStatus.Claimable)
         {
             return false;
         }
