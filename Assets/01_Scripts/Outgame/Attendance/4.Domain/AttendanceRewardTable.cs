@@ -1,6 +1,8 @@
 using System;
 using System.Globalization;
 using System.IO;
+using CsvHelper;
+using CsvHelper.Configuration;
 
 // 서버 CSV에서 읽은 1~7일차 보상을 메모리에 보관한다.
 public sealed class AttendanceRewardTable
@@ -17,9 +19,16 @@ public sealed class AttendanceRewardTable
     // day,type,amount 형식의 모든 행을 검증한 뒤 테이블을 만든다.
     public static AttendanceRewardTable Parse(string csv)
     {
-        using var reader = new StringReader(csv);
-        string header = reader.ReadLine()?.TrimStart('\uFEFF');
-        string[] columns = header == null ? Array.Empty<string>() : SplitRow(header);
+        // CsvHelper로 BOM을 제외한 내용을 읽고 잘못된 따옴표는 파싱 오류로 처리한다.
+        using var reader = new StringReader(csv?.TrimStart('\uFEFF') ?? string.Empty);
+        var configuration = new CsvConfiguration(CultureInfo.InvariantCulture)
+        {
+            TrimOptions = TrimOptions.Trim,
+            LineBreakInQuotedFieldIsBadData = true,
+            BadDataFound = args => throw new FormatException($"CSV {args.Context.Parser.RawRow}행의 따옴표 형식이 잘못됐습니다.")
+        };
+        using var parser = new CsvParser(reader, configuration);
+        string[] columns = parser.Read() ? parser.Record : Array.Empty<string>();
         if (columns.Length != 3 || columns[0] != "day" || columns[1] != "type" || columns[2] != "amount")
         {
             throw new FormatException("CSV 헤더는 day,type,amount여야 합니다.");
@@ -28,17 +37,15 @@ public sealed class AttendanceRewardTable
         // 행 순서와 관계없이 일차에 맞는 위치에 저장한다.
         var rewards = new Currency[DayCount];
         int rewardCount = 0;
-        int lineNumber = 1;
-        string line;
-        while ((line = reader.ReadLine()) != null)
+        while (parser.Read())
         {
-            lineNumber++;
-            if (string.IsNullOrWhiteSpace(line))
+            int lineNumber = parser.RawRow;
+            if (parser.Count == 1 && string.IsNullOrWhiteSpace(parser.RawRecord))
             {
                 continue;
             }
 
-            string[] fields = SplitRow(line);
+            string[] fields = parser.Record;
             if (fields.Length != 3 ||
                 !int.TryParse(fields[0], NumberStyles.None, CultureInfo.InvariantCulture, out int day) ||
                 day < 1 || day > DayCount || !rewards[day - 1].IsZero)
@@ -83,24 +90,5 @@ public sealed class AttendanceRewardTable
         }
 
         return _rewards[day - 1];
-    }
-
-    // 일차·재화·금액 필드에 붙은 공백과 CSV 따옴표를 걷어낸다.
-    private static string[] SplitRow(string line)
-    {
-        // 이 형식의 필드 값에는 쉼표나 줄바꿈이 들어가지 않는다.
-        string[] fields = line.Split(',');
-        for (int i = 0; i < fields.Length; i++)
-        {
-            string field = fields[i].Trim();
-            if (field.Length >= 2 && field[0] == '"' && field[field.Length - 1] == '"')
-            {
-                field = field.Substring(1, field.Length - 2);
-            }
-
-            fields[i] = field;
-        }
-
-        return fields;
     }
 }

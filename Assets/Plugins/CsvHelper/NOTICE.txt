@@ -1,0 +1,4 @@
+CsvHelper 33.1.0 (lib/netstandard2.1/CsvHelper.dll)
+Copyright © 2009-2024 Josh Close
+Source package: https://www.nuget.org/packages/CsvHelper/33.1.0
+Source revision: https://github.com/JoshClose/CsvHelper/tree/5dad8b8b1d8b074f8353cfd482e939db788a8927

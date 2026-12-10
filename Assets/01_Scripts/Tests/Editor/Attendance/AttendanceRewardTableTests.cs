@@ -41,6 +41,10 @@ public class AttendanceRewardTableTests
     [TestCase("7,Gem,-1", "유한한 수")]
     [TestCase("7,Gem,NaN", "유한한 수")]
     [TestCase("7,Gem,Infinity", "유한한 수")]
+    [TestCase("7,Gem", "열 개수")]
+    [TestCase("7,Gem,30,extra", "열 개수")]
+    [TestCase("7,Gem,30\"", "따옴표")]
+    [TestCase("7,Gem,\"30", "따옴표")]
     public void Parse_RejectsInvalidRewardRow(string row, string message)
     {
         // 마지막 줄을 교체해 잘못된 값이 테이블 전체를 무효화하는지 확인한다.
