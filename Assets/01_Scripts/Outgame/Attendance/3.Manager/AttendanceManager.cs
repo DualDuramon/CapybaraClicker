@@ -1,18 +1,16 @@
 using System;
-using System.Collections;
 using UnityEngine;
-using UnityEngine.Networking;
 using UnityEngine.SceneManagement;
 
 // 출석 보상 테이블과 출석 상태를 들고, 수령에 성공하거나 날짜가 바뀌면 이벤트로 알리는 매니저.
 public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 {
     private const string LoginSceneName = "LoginScene";
-    private const int RewardTableTimeoutSeconds = 10;
 
     [SerializeField] private string _rewardTableUrl = "http://10.20.0.19:8000/table/attendance_reward";
 
     private IAttendanceRepository _repository;
+    private IAttendanceRewardTableRepository _rewardTableRepository;
     private IClock _clock;
     private Attendance _attendance;
     private AttendanceRewardTable _rewardTable;
@@ -53,6 +51,7 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         // 로그인한 이메일로 저장소를 정하고 저장된 출석을 불러온다. UI의 Start보다 먼저라 첫 Refresh에 반영된다.
         _repository = new PlayerPrefsAttendanceRepository(AccountManager.Instance.Email);
         _attendance = _repository.Load();
+        _rewardTableRepository = new HttpAttendanceRewardTableRepository(_rewardTableUrl);
 
         // 마지막으로 본 날짜를 지금 날짜로 채운다. 첫 프레임에 거짓 날짜 갱신이 일어나지 않게 한다.
         _lastSeenDate = Today;
@@ -64,55 +63,31 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         // 중복 인스턴스나 로그인 씬으로 돌아가는 경우에는 요청하지 않는다.
         if (Instance == this && _attendance != null)
         {
-            StartCoroutine(LoadRewardTable());
+            StartCoroutine(_rewardTableRepository.Load(ApplyRewardTable, LogRewardTableDownloadFailure));
         }
     }
 
     // 서버 응답을 검증하고 사용 가능한 상태가 되면 UI에 알린다.
-    private IEnumerator LoadRewardTable()
+    private void ApplyRewardTable(string csv)
     {
-        // Inspector에서 입력한 HTTP 주소가 유효한지 확인한다.
-        if (!Uri.TryCreate(_rewardTableUrl, UriKind.Absolute, out Uri url) ||
-            (url.Scheme != Uri.UriSchemeHttp && url.Scheme != Uri.UriSchemeHttps))
-        {
-            Debug.LogWarning($"출석 보상 CSV 다운로드 실패. 유효한 HTTP 주소가 필요합니다. ({_rewardTableUrl})", this);
-            yield break;
-        }
-
-        // 응답을 기다리는 동안 게임 플레이는 계속된다.
-        using UnityWebRequest request = UnityWebRequest.Get(url);
-        request.timeout = RewardTableTimeoutSeconds;
-        UnityWebRequestAsyncOperation operation;
-        try
-        {
-            operation = request.SendWebRequest();
-        }
-        catch (InvalidOperationException exception)
-        {
-            Debug.LogWarning($"출석 보상 CSV 다운로드 실패. ({url}) {exception.Message}", this);
-            yield break;
-        }
-
-        yield return operation;
-
-        if (request.result != UnityWebRequest.Result.Success)
-        {
-            Debug.LogWarning($"출석 보상 CSV 다운로드 실패. ({url}) HTTP {request.responseCode} {request.error}", this);
-            yield break;
-        }
-
         // 모두 검증된 보상만 저장한다. 파싱 실패 시에는 출석을 잠근 상태로 둔다.
         try
         {
-            _rewardTable = AttendanceRewardTable.Parse(request.downloadHandler.text);
+            _rewardTable = AttendanceRewardTable.Parse(csv);
         }
         catch (FormatException exception)
         {
-            Debug.LogWarning($"출석 보상 CSV 파싱 실패. ({url}) {exception.Message}", this);
-            yield break;
+            Debug.LogWarning($"출석 보상 CSV 파싱 실패. ({_rewardTableUrl}) {exception.Message}", this);
+            return;
         }
 
         OnAttendanceChanged?.Invoke(_attendance);
+    }
+
+    // 다운로드 실패 원인을 Inspector에 설정된 주소와 함께 기록한다.
+    private void LogRewardTableDownloadFailure(string reason)
+    {
+        Debug.LogWarning($"출석 보상 CSV 다운로드 실패. ({_rewardTableUrl}) {reason}", this);
     }
 
     // 매 프레임 날짜가 바뀌었는지 보고, 바뀌었으면 UI에 알린다. 수령을 기록하지 않으므로 저장하지 않는다.
