@@ -253,19 +253,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 220765519}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1932452639}
-        m_TargetAssemblyTypeName: UI_Calculate, Assembly-CSharp
-        m_MethodName: StartCalculate
-        m_Mode: 5
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: sub
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!114 &220765519
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -648,19 +636,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 806533354}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1932452639}
-        m_TargetAssemblyTypeName: UI_Calculate, Assembly-CSharp
-        m_MethodName: StartCalculate
-        m_Mode: 5
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: mul
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!114 &806533354
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1160,19 +1136,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1066034858}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1932452639}
-        m_TargetAssemblyTypeName: UI_Calculate, Assembly-CSharp
-        m_MethodName: StartCalculate
-        m_Mode: 5
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: div
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!114 &1066034858
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2846,6 +2810,10 @@ MonoBehaviour:
   _resultText: {fileID: 1495977929}
   _input1: {fileID: 1236961301}
   _input2: {fileID: 1923507679}
+  _addButton: {fileID: 1935846331}
+  _subButton: {fileID: 220765518}
+  _mulButton: {fileID: 806533353}
+  _divButton: {fileID: 1066034857}
 --- !u!114 &1932452640
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2966,19 +2934,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1935846332}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1932452639}
-        m_TargetAssemblyTypeName: UI_Calculate, Assembly-CSharp
-        m_MethodName: StartCalculate
-        m_Mode: 5
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: add
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!114 &1935846332
 MonoBehaviour:
   m_ObjectHideFlags: 0
