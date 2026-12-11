@@ -37,12 +37,14 @@ public class UI_Calculate : MonoBehaviour
     {
         int number1 = int.Parse(_input1.text);
         int number2 = int.Parse(_input2.text);
-        string result = await GetCalculate(number1, number1, type);
+
+        //1. 결과값을 네트워크를 받아오고 호출과 결과값을 기다릴 수 있고 UI와 분리할 수 있다.
+        string result = await GetCalculateAsync(number1, number1, type);
 
         RefreshText(result);
     }
 
-    private async Task<string> GetCalculate(int number1, int number2, OperationType type)
+    private async Task<string> GetCalculateAsync(int number1, int number2, OperationType type)
     {
 
         if (type == OperationType.Div && number2 == 0)
@@ -57,7 +59,7 @@ public class UI_Calculate : MonoBehaviour
 
         Debug.Log($"{finalUrl}");
         RefreshText("Calculating...");
-        await request.SendWebRequest();
+        await request.SendWebRequest(); //처음에는 Task<T>가 반환되고 이게 밖의 await 키워드에 걸린다. 그 후 여기서 Task<T>의 결과(T)가 반환되고 나서 밖으로 반환되는 구조.
 
         if (request.result != UnityWebRequest.Result.Success)
         {
