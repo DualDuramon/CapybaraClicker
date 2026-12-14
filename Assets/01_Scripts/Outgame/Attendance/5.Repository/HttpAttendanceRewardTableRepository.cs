@@ -1,8 +1,9 @@
 using System;
-using System.Collections;
+using System.Threading.Tasks;
+using UnityEngine;
 using UnityEngine.Networking;
 
-// HTTP 서버에서 출석 보상 CSV를 다운로드한다.
+// HTTP 서버에서 출석 보상 테이블 JSON을 비동기로 받아 DTO로 바꾼다.
 public sealed class HttpAttendanceRewardTableRepository : IAttendanceRewardTableRepository
 {
     private const int TimeoutSeconds = 10;
@@ -14,39 +15,33 @@ public sealed class HttpAttendanceRewardTableRepository : IAttendanceRewardTable
         _url = url;
     }
 
-    public IEnumerator Load(Action<string> onSuccess, Action<string> onFailure)
+    public async Task<AttendanceRewardTableDTO> LoadAsync()
     {
         // 요청을 만들기 전에 HTTP 또는 HTTPS 주소인지 검사한다.
         if (!Uri.TryCreate(_url, UriKind.Absolute, out Uri url) ||
             (url.Scheme != Uri.UriSchemeHttp && url.Scheme != Uri.UriSchemeHttps))
         {
-            onFailure("유효한 HTTP 또는 HTTPS 주소가 필요합니다.");
-            yield break;
+            throw new InvalidOperationException("유효한 HTTP 또는 HTTPS 주소가 필요합니다.");
         }
 
-        // 타임아웃을 적용하고 응답을 비동기로 기다린다.
+        // 타임아웃을 적용하고 응답을 기다린다.
         using UnityWebRequest request = UnityWebRequest.Get(url);
         request.timeout = TimeoutSeconds;
-        UnityWebRequestAsyncOperation operation;
-        try
-        {
-            operation = request.SendWebRequest();
-        }
-        catch (InvalidOperationException exception)
-        {
-            onFailure(exception.Message);
-            yield break;
-        }
+        await request.SendWebRequest();
 
-        yield return operation;
-
-        // HTTP 오류나 연결 실패는 원인만 전달하고, 성공하면 CSV 본문을 넘긴다.
+        // HTTP 오류나 연결 실패는 원인을 담아 알린다.
         if (request.result != UnityWebRequest.Result.Success)
         {
-            onFailure($"HTTP {request.responseCode} {request.error}");
-            yield break;
+            throw new InvalidOperationException($"HTTP {request.responseCode} {request.error}");
         }
 
-        onSuccess(request.downloadHandler.text);
+        // 본문 JSON을 DTO로 바꾼다. 빈 본문이면 DTO가 없으므로 실패로 본다.
+        AttendanceRewardTableDTO dto = JsonUtility.FromJson<AttendanceRewardTableDTO>(request.downloadHandler.text);
+        if (dto == null)
+        {
+            throw new FormatException("출석 보상 JSON 본문이 비어 있습니다.");
+        }
+
+        return dto;
     }
 }

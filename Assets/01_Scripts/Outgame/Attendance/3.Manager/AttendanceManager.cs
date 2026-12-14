@@ -9,6 +9,9 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
     [SerializeField] private string _rewardTableUrl = "http://10.20.0.19:8000/table/attendance_reward";
 
+    // 서버 테이블을 받지 못했을 때 대신 쓸 보상 테이블.
+    [SerializeField] private AttendanceRewardTableSO _fallbackRewardTable;
+
     private IAttendanceRepository _repository;
     private IAttendanceRewardTableRepository _rewardTableRepository;
     private IClock _clock;
@@ -26,7 +29,7 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     // 출석이 바뀌면 알린다. UI는 이 이벤트를 구독하고, 매니저는 UI를 모른다.
     public event Action<IReadOnlyAttendance> OnAttendanceChanged;
 
-    // 시계를 만들고 로그인한 계정의 출석 기록을 UI가 시작되기 전에 불러온다.
+    // 시계를 만들고 로그인한 계정의 출석 기록을 UI가 시작되기 전에 불러오며, 보상 테이블 로드를 시작한다.
     protected override void Awake()
     {
         base.Awake();
@@ -55,39 +58,47 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
         // 마지막으로 본 날짜를 지금 날짜로 채운다. 첫 프레임에 거짓 날짜 갱신이 일어나지 않게 한다.
         _lastSeenDate = Today;
+
+        // 보상 테이블을 비동기로 불러온다. 응답을 기다리지 않고 Awake를 끝낸다.
+        LoadRewardTable();
     }
 
-    // 로그인한 게임 씬에서 보상 테이블을 비동기로 한 번 불러온다.
-    private void Start()
+    // 서버 테이블(DTO)을 먼저 쓰고, 실패하면 SO로 대신 채운다. 준비되면 UI에 알린다.
+    private async void LoadRewardTable()
     {
-        // 중복 인스턴스나 로그인 씬으로 돌아가는 경우에는 요청하지 않는다.
-        if (Instance == this && _attendance != null)
-        {
-            StartCoroutine(_rewardTableRepository.Load(ApplyRewardTable, LogRewardTableDownloadFailure));
-        }
-    }
-
-    // 서버 응답을 검증하고 사용 가능한 상태가 되면 UI에 알린다.
-    private void ApplyRewardTable(string csv)
-    {
-        // 모두 검증된 보상만 저장한다. 파싱 실패 시에는 출석을 잠근 상태로 둔다.
+        // 서버에서 DTO를 받아 검증한다. 네트워크·JSON·검증 실패는 모두 SO로 대신 채울 이유로 본다.
         try
         {
-            _rewardTable = AttendanceRewardTable.Parse(csv);
+            AttendanceRewardTableDTO dto = await _rewardTableRepository.LoadAsync();
+            _rewardTable = AttendanceRewardTable.FromDto(dto);
         }
-        catch (FormatException exception)
+        catch (Exception exception)
         {
-            Debug.LogWarning($"출석 보상 CSV 파싱 실패. ({_rewardTableUrl}) {exception.Message}", this);
+            Debug.LogWarning($"출석 보상 서버 테이블을 쓰지 못해 SO로 대신 채운다. ({_rewardTableUrl}) {exception.Message}", this);
+        }
+
+        // 기다리는 동안 씬이 바뀌어 파괴됐으면 알리지 않는다.
+        if (this == null)
+        {
             return;
         }
 
-        OnAttendanceChanged?.Invoke(_attendance);
-    }
+        // 서버 테이블이 없으면 SO로 대신 채운다. SO도 쓸 수 없으면 출석을 잠근 상태로 둔다.
+        if (_rewardTable == null)
+        {
+            try
+            {
+                _rewardTable = AttendanceRewardTable.FromSO(_fallbackRewardTable);
+            }
+            catch (FormatException exception)
+            {
+                Debug.LogWarning($"출석 보상 SO도 쓸 수 없어 출석을 잠근다. {exception.Message}", this);
+                return;
+            }
+        }
 
-    // 다운로드 실패 원인을 Inspector에 설정된 주소와 함께 기록한다.
-    private void LogRewardTableDownloadFailure(string reason)
-    {
-        Debug.LogWarning($"출석 보상 CSV 다운로드 실패. ({_rewardTableUrl}) {reason}", this);
+        // 사용 가능한 상태가 됐음을 UI에 알린다.
+        OnAttendanceChanged?.Invoke(_attendance);
     }
 
     // 매 프레임 날짜가 바뀌었는지 보고, 바뀌었으면 UI에 알린다. 수령을 기록하지 않으므로 저장하지 않는다.

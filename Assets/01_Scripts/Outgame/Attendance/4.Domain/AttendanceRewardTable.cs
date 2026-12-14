@@ -1,10 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using CsvHelper;
 using CsvHelper.Configuration;
 
-// 서버 CSV에서 읽은 1~7일차 보상을 메모리에 보관한다.
+// 서버 CSV·서버 JSON(DTO)·SO 중 하나에서 읽은 1~7일차 보상을 메모리에 보관한다.
 public sealed class AttendanceRewardTable
 {
     private const int DayCount = 7;
@@ -75,6 +76,78 @@ public sealed class AttendanceRewardTable
         if (rewardCount != DayCount)
         {
             throw new FormatException($"CSV에 {DayCount}일치 출석 보상이 필요합니다. 현재 {rewardCount}일치입니다.");
+        }
+
+        return new AttendanceRewardTable(rewards);
+    }
+
+    // 서버에서 받은 DTO의 보상 목록을 검증한 뒤 테이블을 만든다.
+    public static AttendanceRewardTable FromDto(AttendanceRewardTableDTO dto)
+    {
+        // DTO가 없으면 목록도 없는 것으로 보고 검증에서 막는다.
+        return FromRewards(dto?.rewards, "서버 JSON");
+    }
+
+    // Inspector에서 넣은 SO의 보상 목록을 검증한 뒤 테이블을 만든다. SO는 day 값이 아니라 목록 순서(Element 0이 1일차)를 일차로 쓴다.
+    public static AttendanceRewardTable FromSO(AttendanceRewardTableSO table)
+    {
+        // SO가 없으면 목록도 없는 것으로 보고 검증에서 막는다.
+        if (table == null || table.Rewards == null)
+        {
+            return FromRewards(null, "SO");
+        }
+
+        // 목록 순서를 1부터 세는 일차로 바꿔 새 목록에 담는다. 원본은 건드리지 않고, 빈 항목은 검증이 막게 그대로 둔다.
+        var ordered = new List<AttendanceReward>(table.Rewards.Count);
+        for (int i = 0; i < table.Rewards.Count; i++)
+        {
+            AttendanceReward source = table.Rewards[i];
+            ordered.Add(source == null ? null : new AttendanceReward { day = i + 1, type = source.type, amount = source.amount });
+        }
+
+        return FromRewards(ordered, "SO");
+    }
+
+    // DTO와 SO가 함께 쓰는 검증. CSV와 같은 규칙(1~7일 빠짐·중복 없음, Gold·Gem만, 수량 0 초과)을 지키지 않으면 FormatException을 던진다.
+    private static AttendanceRewardTable FromRewards(IReadOnlyList<AttendanceReward> source, string sourceName)
+    {
+        // 목록 자체가 없으면 쓸 수 없다.
+        if (source == null)
+        {
+            throw new FormatException($"{sourceName}에 출석 보상 목록이 없습니다.");
+        }
+
+        // 항목 순서와 관계없이 일차에 맞는 위치에 저장한다.
+        var rewards = new Currency[DayCount];
+        for (int i = 0; i < source.Count; i++)
+        {
+            AttendanceReward reward = source[i];
+            if (reward == null || reward.day < 1 || reward.day > DayCount || !rewards[reward.day - 1].IsZero)
+            {
+                throw new FormatException($"{sourceName} {i}번 항목이 비었거나 일차가 잘못됐거나 일차가 중복됐습니다.");
+            }
+
+            // 골드와 젬의 이름만 허용한다.
+            if (!Enum.TryParse(reward.type, true, out CurrencyType type) ||
+                (type != CurrencyType.Gold && type != CurrencyType.Gem) ||
+                !string.Equals(reward.type, type.ToString(), StringComparison.OrdinalIgnoreCase))
+            {
+                throw new FormatException($"{sourceName} {i}번 항목의 재화 종류는 Gold 또는 Gem이어야 합니다.");
+            }
+
+            // 수량은 0보다 커야 한다.
+            if (reward.amount <= 0)
+            {
+                throw new FormatException($"{sourceName} {i}번 항목의 보상은 0보다 커야 합니다.");
+            }
+
+            rewards[reward.day - 1] = new Currency(type, reward.amount);
+        }
+
+        // 7일치가 모두 있어야 게임에서 쓸 수 있다.
+        if (source.Count != DayCount)
+        {
+            throw new FormatException($"{sourceName}에 {DayCount}일치 출석 보상이 필요합니다. 현재 {source.Count}일치입니다.");
         }
 
         return new AttendanceRewardTable(rewards);
