@@ -4,6 +4,14 @@ using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.UI;
 
+//Calculate/Add가 반환해주는 Json <-> Class 직렬화 객체
+[System.Serializable]
+public class CalculateResult
+{
+    // JsonUtility는 필드 이름이 JSON 키와 대소문자까지 같아야 읽는다 (서버 키: "result")
+    public float result;
+}
+
 public class UI_Calculate : MonoBehaviour
 {
     public enum OperationType
@@ -39,9 +47,17 @@ public class UI_Calculate : MonoBehaviour
         int number2 = int.Parse(_input2.text);
 
         //1. 결과값을 네트워크를 받아오고 호출과 결과값을 기다릴 수 있고 UI와 분리할 수 있다.
-        string result = await GetCalculateAsync(number1, number1, type);
+        string result = await GetCalculateAsync(number1, number2, type);
 
-        RefreshText(result);
+
+        /* 이 키값으로 문자열 사용 방식은 빠르게 테스트 할 때 좋지만, 결국 오타를 유발함.
+        string jsonText = result;
+        JObject json = JObject.Parse(jsonText);
+        RefreshText(json["result"].ToString());
+        */
+
+        CalculateResult calculateResult = JsonUtility.FromJson<CalculateResult>(result);
+        RefreshText(calculateResult.result.ToString());
     }
 
     private async Task<string> GetCalculateAsync(int number1, int number2, OperationType type)
