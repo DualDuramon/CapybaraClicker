@@ -7,7 +7,7 @@ public static class ServerAPI
 {
     private const string BaseUrl = "http://127.0.0.1:8000";
 
-    public async static Task<ServerResponse> Get(string path)
+    public async static Task<ServerResponse> GetAsync(string path)
     {
         //주소와 경로를 합쳐서 최종 주소를 만든다.
         string finalUrl = BaseUrl + path;

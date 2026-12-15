@@ -6,7 +6,7 @@ public class RewardTableTest : MonoBehaviour
     private async void Start()
     {
 
-        ServerResponse response = await ServerAPI.Get("/tables/attendacne_reward");
+        ServerResponse response = await ServerAPI.GetAsync("/table/attendance_reward");
 
         AttendanceRewardTableDTO table = JsonUtility.FromJson<AttendanceRewardTableDTO>(response.Body);
         foreach (AttendanceReward reward in table.rewards)
