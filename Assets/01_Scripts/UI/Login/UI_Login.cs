@@ -30,6 +30,7 @@ public class UI_Login : MonoBehaviour
 
     // GameScene을 불러오는 중인지. 켜져 있으면 로그인 버튼을 무시한다.
     private bool _isLoading;
+    private bool _isLogining = false;
 
     private void Start()
     {
@@ -86,17 +87,19 @@ public class UI_Login : MonoBehaviour
         return null;
     }
 
-    private void OnLoginButtonClicked()
+    private async void OnLoginButtonClicked()
     {
         // 이미 GameScene을 불러오는 중이면 두 번 실행하지 않는다.
-        if (_isLoading)
+        if (_isLoading || _isLogining)
         {
             return;
         }
-
+        _isLogining = true;
         // 두 칸의 글자를 유스케이스에 넘겨 가입 또는 로그인을 실행한다.
-        AuthResult result = _logInOrRegisterUseCase.Execute(_emailInputField.text, _passwordInputField.text);
 
+        AuthResult result = await _logInOrRegisterUseCase.Execute(_emailInputField.text, _passwordInputField.text);
+
+        _isLogining = false;
         // 실패하면 이유를 안내 글에 보여 주고 끝낸다.
         if (!result.IsSuccess)
         {

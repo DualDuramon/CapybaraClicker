@@ -1,12 +1,14 @@
+using Cysharp.Threading.Tasks;
 using System;
 using UnityEngine;
+
 
 // 계정을 이 기기의 PlayerPrefs에 이메일마다 저장하고, 그것으로 가입과 로그인을 처리하는 일반 클래스.
 public class LocalAuthService : IAuthService
 {
     private const string KeyPrefix = "Auth_";
 
-    public AuthResult Register(Account account)
+    public UniTask<AuthResult> Register(Account account)
     {
         // 계정이 비어 있으면 처리할 수 없다.
         if (account == null)
@@ -20,7 +22,7 @@ public class LocalAuthService : IAuthService
         // 이미 저장된 이메일이면 실패한다.
         if (PlayerPrefs.HasKey(key))
         {
-            return new AuthResult(false, AuthFailReason.EmailAlreadyExists);
+            return UniTask.FromResult(new AuthResult(false, AuthFailReason.EmailAlreadyExists));
         }
 
         // 이메일의 키에 비밀번호를 저장한다.
@@ -30,10 +32,10 @@ public class LocalAuthService : IAuthService
         PlayerPrefs.Save();
 
         // 가입 성공을 알린다.
-        return new AuthResult(true, null);
+        return UniTask.FromResult(new AuthResult(true, null));
     }
 
-    public AuthResult LogIn(Account account)
+    public UniTask<AuthResult> LogIn(Account account)
     {
         // 계정이 비어 있으면 처리할 수 없다.
         if (account == null)
@@ -47,18 +49,18 @@ public class LocalAuthService : IAuthService
         // 저장된 이메일이 없으면 실패한다.
         if (!PlayerPrefs.HasKey(key))
         {
-            return new AuthResult(false, AuthFailReason.AccountNotFound);
+            return UniTask.FromResult(new AuthResult(false, AuthFailReason.AccountNotFound));
         }
 
         // 저장된 비밀번호와 다르면 실패한다.
         string savedPassword = PlayerPrefs.GetString(key, string.Empty);
         if (savedPassword != account.Password)
         {
-            return new AuthResult(false, AuthFailReason.WrongPassword);
+            return UniTask.FromResult(new AuthResult(false, AuthFailReason.WrongPassword));
         }
 
         // 로그인 성공을 알린다.
-        return new AuthResult(true, null);
+        return UniTask.FromResult(new AuthResult(true, null));
     }
 
     public void LogOut()
