@@ -19,7 +19,8 @@ public class AccountManager : SingletonBehaviour<AccountManager>
         DontDestroyOnLoad(gameObject);
 
         // 인증 서비스를 만든다.
-        _authService = new LocalAuthService();
+        //_authService = new LocalAuthService();
+        _authService = new ServerAuthService();
     }
 
     public async UniTask<AuthResult> LogIn(Account account)
