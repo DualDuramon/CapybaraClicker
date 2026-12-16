@@ -11,7 +11,7 @@ public class PlayerDataManager : SingletonBehaviour<PlayerDataManager>
     public IUpgradeRepository UpgradeRepository => _dataRepository;
 
     private const int MaxLoadAttempts = 3;
-    private float[] _retryDelaySeconds = { 1f, 2f, 3f };
+    private float[] _retryDelaySeconds = { 1f, 2f };
 
 
     protected override void Awake()
@@ -35,8 +35,11 @@ public class PlayerDataManager : SingletonBehaviour<PlayerDataManager>
             }
             catch (Exception e)
             {
-                Debug.LogWarning($"플레이어 데이터 불러오기 실패 ({attempt}/{MaxLoadAttempts}): {e.Message}");
-                await UniTask.Delay(TimeSpan.FromSeconds(_retryDelaySeconds[attempt]));
+                Debug.LogWarning($"플레이어 데이터 불러오기 실패 ({attempt + 1}/{MaxLoadAttempts}): {e.Message}");
+                if (attempt < MaxLoadAttempts - 1)
+                {
+                    await UniTask.Delay(TimeSpan.FromSeconds(_retryDelaySeconds[attempt]));
+                }
             }
         }
 
