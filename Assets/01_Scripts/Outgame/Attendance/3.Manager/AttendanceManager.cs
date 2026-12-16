@@ -7,7 +7,7 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 {
     private const string LoginSceneName = "LoginScene";
 
-    [SerializeField] private string _rewardTableUrl = "http://10.20.0.19:8000/table/attendance_reward";
+    [SerializeField] private string _rewardTableUrl = "http://127.0.0.1:8000/table/attendance_reward";
 
     // 서버 테이블을 받지 못했을 때 대신 쓸 보상 테이블.
     [SerializeField] private AttendanceRewardTableSO _fallbackRewardTable;

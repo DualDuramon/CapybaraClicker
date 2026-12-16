@@ -33,14 +33,12 @@ public class PlayerPrefsCurrencyRepository : ICurrencyRepository
 
     public Currency Load(CurrencyType type)
     {
-        // 저장된 값이 없으면 처음 시작하는 것이므로 0인 재화를 돌려준다.
         string key = GetKey(type);
         if (!PlayerPrefs.HasKey(key))
         {
             return new Currency(type, 0);
         }
 
-        // 문자열을 double로 되돌린다. 깨졌거나 유한하지 않거나 음수면 Currency를 만들 수 없으므로 0으로 취급한다.
         string value = PlayerPrefs.GetString(key);
         if (!double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out double amount)
             || !double.IsFinite(amount)
@@ -50,7 +48,6 @@ public class PlayerPrefsCurrencyRepository : ICurrencyRepository
             return new Currency(type, 0);
         }
 
-        // 검증을 마친 금액으로 재화를 만든다.
         return new Currency(type, amount);
     }
 

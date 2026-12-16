@@ -1,3 +1,4 @@
+
 public class AuthResult
 {
     public bool IsSuccess { get; }

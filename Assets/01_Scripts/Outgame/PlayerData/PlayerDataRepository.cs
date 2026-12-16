@@ -101,7 +101,6 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
 
         while (_isDirty)
         {
-            //Gem 변경이 있거나, 마지막 변경 후 2초 또는 마지막 저장 후 4초가 지났는지 본다.
             double now = Time.realtimeSinceStartupAsDouble;
             bool isQuietLongEnough = now - _lastChangeTime >= SaveDelayAfterChangeSeconds;
             bool isSaveOverdue = now - _lastSaveTime >= MaxSaveIntervalSeconds;
@@ -112,7 +111,6 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
                 continue;
             }
 
-            //보내는 순간의 데이터를 직렬화하고 표시를 지운다. 보내는 동안 생긴 변경은 다시 표시되어 다음 바퀴에 보낸다.
             string json = JsonConvert.SerializeObject(_data); //JsonUtility는 Dictionary의 직렬화가 안됨. 따라서 JsonConvert를 사용. 왜 List안씀? => 서버에서 데이터 읽을때 인덱스의 의미가 숫자(0, 1,...)라 확인이 안되서
             _isDirty = false;
             _hasUrgentChange = false;
@@ -126,7 +124,6 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
             }
             else
             {
-                //실패하면 다시 보내야 하므로 표시를 되살린다. 긴급 표시는 되살리지 않아 4초 규칙으로 재시도한다.
                 Debug.LogError("플레이어 데이터 저장 실패함!");
                 _isDirty = true;
             }

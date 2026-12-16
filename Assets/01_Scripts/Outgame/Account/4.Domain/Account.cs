@@ -3,6 +3,7 @@ using System;
 // 가입이나 로그인에 쓰는 이메일과 비밀번호를 한 값으로 묶은, 만든 뒤에는 바뀌지 않는 객체. 이메일·비밀번호 규칙은 각각의 명세가 판단한다.
 // 가입 : 이미 있는 이메일이면 실패(EmailAlreadyExists). 아니면 이메일과 비밀번호를 저장하고 성공
 // 로그인: 없는 이메일이면 실패(AccountNotFound), 비밀번호가 틀리면 실패(WrongPassward)
+// DDD 기반 엔티티
 public sealed class Account
 {
     private static readonly EmailSpecification EmailRule = new EmailSpecification();

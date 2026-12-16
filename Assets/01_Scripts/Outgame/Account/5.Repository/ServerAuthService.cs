@@ -16,10 +16,15 @@ public class ServerAuthService : IAuthService
 
         ServerResponse response = await ServerAPI.PostAsync("/auth/login", json);
 
+        if (response.StatusCode == 401)
+        {
+            return new AuthResult(false, AuthFailReason.AccountNotFound);
+        }
+
         if (!response.IsSuccess)
         {
             Debug.LogWarning($"{nameof(ServerAuthService)} : {response.StatusCode}, {response.Body}");
-            return new AuthResult(false, AuthFailReason.AccountNotFound);
+            return new AuthResult(false, null);
         }
 
         return new AuthResult(true, null);
@@ -37,10 +42,15 @@ public class ServerAuthService : IAuthService
 
         ServerResponse response = await ServerAPI.PostAsync("/auth/register", json);
 
+        if (response.StatusCode == 400)
+        {
+            return new AuthResult(false, AuthFailReason.EmailAlreadyExists);
+        }
+
         if (!response.IsSuccess)
         {
             Debug.LogWarning($"{nameof(ServerAuthService)} : {response.StatusCode}, {response.Body}");
-            return new AuthResult(false, AuthFailReason.EmailAlreadyExists);
+            return new AuthResult(false, null);
         }
 
         return new AuthResult(true, null);
