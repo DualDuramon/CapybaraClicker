@@ -38,7 +38,9 @@ public class CurrencyManager : SingletonBehaviour<CurrencyManager>
         }
 
         //로그인한 이메일로 저장소를 정하고, 저장된 잔액을 재화 종류마다 불러온다. UI의 Start보다 먼저라 첫 Refresh에 반영된다.
-        _repository = new PlayerPrefsCurrencyRepository(AccountManager.Instance.Email);
+        //_repository = new PlayerPrefsCurrencyRepository(AccountManager.Instance.Email);
+        _repository = PlayerDataManager.Instance.CurrencyRepository;
+
         for (int i = 0; i < _balances.Length; i++)
         {
             _balances[i] = _repository.Load((CurrencyType)i);

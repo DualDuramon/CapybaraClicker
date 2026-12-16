@@ -55,7 +55,8 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
         }
 
         // 로그인한 이메일로 저장소를 정한다. UI의 Start보다 먼저라 첫 Refresh에 저장된 레벨이 반영된다.
-        _repository = new PlayerPrefsUpgradeRepository(AccountManager.Instance.Email);
+        //_repository = new PlayerPrefsUpgradeRepository(AccountManager.Instance.Email);
+        _repository = PlayerDataManager.Instance.UpgradeRepository;
 
         // 테이블의 줄마다 저장된 레벨의 Upgrade를 불러오고, 이미 있는 종류는 겹친 것으로 모아 둔다.
         List<UpgradeType> duplicated = new List<UpgradeType>();
