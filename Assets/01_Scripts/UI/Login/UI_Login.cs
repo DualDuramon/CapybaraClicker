@@ -18,6 +18,7 @@ public class UI_Login : MonoBehaviour
     [SerializeField] private Button _loginButton;
     [SerializeField] private GameObject _loginPanel;
     [SerializeField] private GameObject _loadingPanel;
+    [SerializeField] private GameObject _popupBanner;
     [SerializeField] private Slider _progressSlider;
     [SerializeField] private TextMeshProUGUI _progressText;
 
@@ -108,14 +109,24 @@ public class UI_Login : MonoBehaviour
         }
 
         // 성공하면 안내 글과 Console에 로그인한 이메일을 남긴다.
-        string message = $"로그인 성공! {AccountManager.Instance.Email}";
+        string message = $"서버 유저 데이터 불러오는 중...";
         _messageText.text = message;
-        Debug.Log(message);
 
-        // 로딩을 시작하고 GameScene을 불러온다.
         _isLoading = true;
         _loginButton.interactable = false;
-        StartCoroutine(LoadGameSceneRoutine());
+
+        try
+        {
+            await PlayerDataManager.Instance.LoadAsync();
+            StartCoroutine(LoadGameSceneRoutine());
+        }
+        catch
+        {
+            _messageText.text = $"서버 유저 데이터 불러오기 실패";
+            _popupBanner.SetActive(true);
+            _isLoading = false;
+            _loginButton.interactable = true;
+        }
     }
 
     private IEnumerator LoadGameSceneRoutine()

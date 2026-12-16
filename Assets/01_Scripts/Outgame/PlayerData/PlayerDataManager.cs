@@ -1,10 +1,17 @@
 
+using Cysharp.Threading.Tasks;
+using System;
+using UnityEngine;
+
 public class PlayerDataManager : SingletonBehaviour<PlayerDataManager>
 {
     private PlayerDataRepository _dataRepository;
 
     public ICurrencyRepository CurrencyRepository => _dataRepository;
     public IUpgradeRepository UpgradeRepository => _dataRepository;
+
+    private const int MaxLoadAttempts = 3;
+    private float[] _retryDelaySeconds = { 1f, 2f, 3f };
 
 
     protected override void Awake()
@@ -13,5 +20,26 @@ public class PlayerDataManager : SingletonBehaviour<PlayerDataManager>
         _dataRepository = new PlayerDataRepository();
 
         DontDestroyOnLoad(gameObject);
+    }
+
+    public async UniTask LoadAsync()
+    {
+        for (int attempt = 0; attempt < MaxLoadAttempts; attempt++)
+        {
+            try
+            {
+                var repository = new PlayerDataRepository();
+                await repository.LoadAsync();
+                _dataRepository = repository;
+                return;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"플레이어 데이터 불러오기 실패 ({attempt}/{MaxLoadAttempts}): {e.Message}");
+                await UniTask.Delay(TimeSpan.FromSeconds(_retryDelaySeconds[attempt]));
+            }
+        }
+
+        throw new Exception("서버 데이터 불러오기 실패!");
     }
 }
