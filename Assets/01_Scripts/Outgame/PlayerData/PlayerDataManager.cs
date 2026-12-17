@@ -17,18 +17,17 @@ public class PlayerDataManager : SingletonBehaviour<PlayerDataManager>
     protected override void Awake()
     {
         base.Awake();
-        _dataRepository = new PlayerDataRepository();
-
         DontDestroyOnLoad(gameObject);
     }
 
     public async UniTask LoadAsync()
     {
+        string token = AccountManager.Instance.AccessToken;
         for (int attempt = 0; attempt < MaxLoadAttempts; attempt++)
         {
             try
             {
-                var repository = new PlayerDataRepository();
+                var repository = new PlayerDataRepository(token);
                 await repository.LoadAsync();
                 _dataRepository = repository;
                 return;

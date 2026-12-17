@@ -27,7 +27,9 @@ public class ServerAuthService : IAuthService
             return new AuthResult(false, null);
         }
 
-        return new AuthResult(true, null);
+        LoginResponse loginResponse = JsonUtility.FromJson<LoginResponse>(response.Body);
+
+        return new AuthResult(true, null, accessToken: loginResponse.access_token);
     }
 
     public async UniTask<AuthResult> Register(Account account)
@@ -53,7 +55,10 @@ public class ServerAuthService : IAuthService
             return new AuthResult(false, null);
         }
 
-        return new AuthResult(true, null);
+        // 가입에 성공하면 서버가 같이 발급한 토큰을 읽어 돌려준다.
+        LoginResponse registerResponse = JsonUtility.FromJson<LoginResponse>(response.Body);
+
+        return new AuthResult(true, null, accessToken: registerResponse.access_token);
     }
 
     public void LogOut()

@@ -9,6 +9,12 @@ using UnityEngine;
 public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
 {
     private PlayerData _data = new PlayerData();
+    private string _token;
+
+    public PlayerDataRepository(string token)
+    {
+        _token = token;
+    }
 
     private const double SaveDelayAfterChangeSeconds = 2f; // 재화 변경 이후 이 시간초 안에 서버에 저장
     private const double MaxSaveIntervalSeconds = 3f; //이 시간초안에는 최소 1번 서버에 저장.
@@ -29,7 +35,7 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
     //서버 로드
     public async UniTask LoadAsync()
     {
-        ServerResponse response = await ServerAPI.GetAsync("/player");
+        ServerResponse response = await ServerAPI.GetAsync("/player", _token);
 
         if (response.IsSuccess)
         {
@@ -116,7 +122,7 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
             _hasUrgentChange = false;
             _lastSaveTime = now;
 
-            ServerResponse response = await ServerAPI.PostAsync("/player", json);
+            ServerResponse response = await ServerAPI.PostAsync("/player", json, _token);
 
             if (response.IsSuccess)
             {
