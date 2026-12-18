@@ -18,7 +18,7 @@ public class ServerAuthService : IAuthService
 
         if (response.StatusCode == 401)
         {
-            return new AuthResult(false, AuthFailReason.AccountNotFound);
+            return new AuthResult(false, AuthFailReason.WrongPassword);
         }
 
         if (!response.IsSuccess)
@@ -44,7 +44,7 @@ public class ServerAuthService : IAuthService
 
         ServerResponse response = await ServerAPI.PostAsync("/auth/register", json);
 
-        if (response.StatusCode == 400)
+        if (response.StatusCode == 409)
         {
             return new AuthResult(false, AuthFailReason.EmailAlreadyExists);
         }
