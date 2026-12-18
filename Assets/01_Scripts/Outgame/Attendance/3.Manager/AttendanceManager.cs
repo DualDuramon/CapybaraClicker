@@ -7,8 +7,6 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 {
     private const string LoginSceneName = "LoginScene";
 
-    [SerializeField] private string _rewardTableUrl = "http://127.0.0.1:8000/table/attendance_reward";
-
     // 서버 테이블을 받지 못했을 때 대신 쓸 보상 테이블.
     [SerializeField] private AttendanceRewardTableSO _fallbackRewardTable;
 
@@ -54,7 +52,7 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         // 로그인한 이메일로 저장소를 정하고 저장된 출석을 불러온다. UI의 Start보다 먼저라 첫 Refresh에 반영된다.
         _repository = new PlayerPrefsAttendanceRepository(AccountManager.Instance.Email);
         _attendance = _repository.Load();
-        _rewardTableRepository = new HttpAttendanceRewardTableRepository(_rewardTableUrl);
+        _rewardTableRepository = new HttpAttendanceRewardTableRepository();
 
         // 마지막으로 본 날짜를 지금 날짜로 채운다. 첫 프레임에 거짓 날짜 갱신이 일어나지 않게 한다.
         _lastSeenDate = Today;
@@ -74,7 +72,7 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         }
         catch (Exception exception)
         {
-            Debug.LogWarning($"출석 보상 서버 테이블을 쓰지 못해 SO로 대신 채운다. ({_rewardTableUrl}) {exception.Message}", this);
+            Debug.LogWarning($"출석 보상 서버 테이블을 쓰지 못해 SO로 대신 채운다. {exception.Message}", this);
         }
 
         // 기다리는 동안 씬이 바뀌어 파괴됐으면 알리지 않는다.

@@ -1,42 +1,25 @@
 using System;
-using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
-using UnityEngine.Networking;
 
-// HTTP 서버에서 출석 보상 테이블 JSON을 비동기로 받아 DTO로 바꾼다.
+// 게임 서버에서 출석 보상 테이블 JSON을 비동기로 받아 DTO로 바꾼다. 요청은 ServerAPI에 맡긴다.
 public sealed class HttpAttendanceRewardTableRepository : IAttendanceRewardTableRepository
 {
-    private const int TimeoutSeconds = 10;
+    private const string Path = "/table/attendance_reward";
 
-    private readonly string _url;
-
-    public HttpAttendanceRewardTableRepository(string url)
+    public async UniTask<AttendanceRewardTableDTO> LoadAsync()
     {
-        _url = url;
-    }
+        // 서버에 테이블을 요청한다.
+        ServerResponse response = await ServerAPI.GetAsync(Path);
 
-    public async Task<AttendanceRewardTableDTO> LoadAsync()
-    {
-        // 요청을 만들기 전에 HTTP 또는 HTTPS 주소인지 검사한다.
-        if (!Uri.TryCreate(_url, UriKind.Absolute, out Uri url) ||
-            (url.Scheme != Uri.UriSchemeHttp && url.Scheme != Uri.UriSchemeHttps))
+        // ServerAPI는 실패해도 예외를 던지지 않으므로, 상태 코드를 보고 실패를 예외로 알린다. 연결 실패는 상태 코드 0이다.
+        if (!response.IsSuccess)
         {
-            throw new InvalidOperationException("유효한 HTTP 또는 HTTPS 주소가 필요합니다.");
-        }
-
-        // 타임아웃을 적용하고 응답을 기다린다.
-        using UnityWebRequest request = UnityWebRequest.Get(url);
-        request.timeout = TimeoutSeconds;
-        await request.SendWebRequest();
-
-        // HTTP 오류나 연결 실패는 원인을 담아 알린다.
-        if (request.result != UnityWebRequest.Result.Success)
-        {
-            throw new InvalidOperationException($"HTTP {request.responseCode} {request.error}");
+            throw new InvalidOperationException($"HTTP {response.StatusCode} {Path}");
         }
 
         // 본문 JSON을 DTO로 바꾼다. 빈 본문이면 DTO가 없으므로 실패로 본다.
-        AttendanceRewardTableDTO dto = JsonUtility.FromJson<AttendanceRewardTableDTO>(request.downloadHandler.text);
+        AttendanceRewardTableDTO dto = JsonUtility.FromJson<AttendanceRewardTableDTO>(response.Body);
         if (dto == null)
         {
             throw new FormatException("출석 보상 JSON 본문이 비어 있습니다.");
