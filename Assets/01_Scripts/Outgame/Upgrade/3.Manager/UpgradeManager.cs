@@ -8,10 +8,11 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
 {
     private const string LoginSceneName = "LoginScene";
 
+    // 로그인 때 서버 테이블을 받지 못했거나 서버 테이블이 올바르지 않을 때 대신 쓰는 기획 테이블.
     [SerializeField] private UpgradeSpecTableSO _specTable;
 
-    // 종류별 업그레이드. Awake에서 테이블의 줄마다 저장된 레벨로 만든다.
-    private readonly Dictionary<UpgradeType, Upgrade> _upgrades = new Dictionary<UpgradeType, Upgrade>();
+    // 종류별 업그레이드. Awake에서 서버 테이블(없으면 SO)의 줄마다 저장된 레벨로 만든다.
+    private Dictionary<UpgradeType, Upgrade> _upgrades = new Dictionary<UpgradeType, Upgrade>();
 
     private IUpgradeRepository _repository;
 
@@ -58,27 +59,66 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
         //_repository = new PlayerPrefsUpgradeRepository(AccountManager.Instance.Email);
         _repository = PlayerDataManager.Instance.UpgradeRepository;
 
-        // 테이블의 줄마다 저장된 레벨의 Upgrade를 불러오고, 이미 있는 종류는 겹친 것으로 모아 둔다.
+        // 로그인 화면에서 받아 둔 서버 테이블로 업그레이드를 만든다. 없거나 올바르지 않으면 SO로 만든다.
+        if (!TryBuildFromServerTable(PlayerDataManager.Instance.UpgradeSpecTable))
+        {
+            _upgrades = BuildUpgrades(_specTable.Specs, "SO");
+        }
+    }
+
+    // 서버 테이블(DTO)을 기획 값으로 바꾸고 저장된 레벨로 업그레이드를 만든다. 성공하면 true를 돌려준다.
+    private bool TryBuildFromServerTable(UpgradeSpecTableDTO dto)
+    {
+        // 로그인 때 받지 못했으면 쓸 서버 테이블이 없다.
+        if (dto == null)
+        {
+            return false;
+        }
+
+        // 줄마다 기획 값으로 바꿔 업그레이드를 만든다. 종류·값 검증 실패나 저장된 레벨이 서버 최대 레벨을 넘는 경우도 SO를 쓸 이유로 본다.
+        try
+        {
+            List<UpgradeSpec> specs = new List<UpgradeSpec>(dto.specs.Count);
+            foreach (UpgradeSpecDTO row in dto.specs)
+            {
+                specs.Add(UpgradeSpec.FromDto(row));
+            }
+
+            _upgrades = BuildUpgrades(specs, "서버 테이블");
+            return true;
+        }
+        catch (Exception exception)
+        {
+            Debug.LogWarning($"업그레이드 서버 테이블이 올바르지 않아 SO를 쓴다. {exception.Message}", this);
+            return false;
+        }
+    }
+
+    // 기획 값 목록의 줄마다 저장된 레벨로 업그레이드를 만든다. 다섯 종류가 한 번씩 있지 않으면 예외를 던진다.
+    private Dictionary<UpgradeType, Upgrade> BuildUpgrades(IEnumerable<UpgradeSpec> specs, string sourceName)
+    {
+        // 줄마다 저장된 레벨의 Upgrade를 불러오고, 이미 있는 종류는 겹친 것으로 모아 둔다.
+        Dictionary<UpgradeType, Upgrade> upgrades = new Dictionary<UpgradeType, Upgrade>();
         List<UpgradeType> duplicated = new List<UpgradeType>();
-        foreach (UpgradeSpec spec in _specTable.Specs)
+        foreach (UpgradeSpec spec in specs)
         {
             // 정의되지 않은 값이나 개수용 Length는 업그레이드 종류가 아니다.
             if (spec.Type < 0 || spec.Type >= UpgradeType.Length)
             {
-                throw new InvalidOperationException($"UpgradeSpecTable에 유효하지 않은 업그레이드 종류가 있습니다: {spec.Type}");
+                throw new InvalidOperationException($"{sourceName}에 유효하지 않은 업그레이드 종류가 있습니다: {spec.Type}");
             }
 
-            if (!_upgrades.TryAdd(spec.Type, _repository.Load(spec)))
+            if (!upgrades.TryAdd(spec.Type, _repository.Load(spec)))
             {
                 duplicated.Add(spec.Type);
             }
         }
 
-        // 다섯 종류 중 테이블에 없는 것을 모은다. 개수용 Length는 종류가 아니므로 제외한다.
+        // 다섯 종류 중 목록에 없는 것을 모은다. 개수용 Length는 종류가 아니므로 제외한다.
         List<UpgradeType> missing = new List<UpgradeType>();
         for (UpgradeType type = 0; type < UpgradeType.Length; type++)
         {
-            if (!_upgrades.ContainsKey(type))
+            if (!upgrades.ContainsKey(type))
             {
                 missing.Add(type);
             }
@@ -88,8 +128,10 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
         if (missing.Count > 0 || duplicated.Count > 0)
         {
             throw new InvalidOperationException(
-                $"UpgradeSpecTable에는 업그레이드 종류가 한 번씩 있어야 합니다. 빠진 종류: [{string.Join(", ", missing)}], 겹친 종류: [{string.Join(", ", duplicated)}]");
+                $"{sourceName}에는 업그레이드 종류가 한 번씩 있어야 합니다. 빠진 종류: [{string.Join(", ", missing)}], 겹친 종류: [{string.Join(", ", duplicated)}]");
         }
+
+        return upgrades;
     }
 
     // 종류로 읽기 전용 업그레이드를 돌려준다. 레벨은 TryLevelUp으로만 올릴 수 있다.
