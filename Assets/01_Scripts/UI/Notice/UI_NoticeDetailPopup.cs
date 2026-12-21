@@ -2,12 +2,15 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 선택한 공지의 제목과 종류, 본문 영역을 표시한다.
+// 선택한 공지의 제목과 종류, 본문을 표시한다.
 public class UI_NoticeDetailPopup : MonoBehaviour
 {
+    private const string BodyPlaceholder = "공지사항";
+
     [SerializeField] private Button _closeButton;
     [SerializeField] private Button _listButton;
     [SerializeField] private TextMeshProUGUI _subjectText;
+    [SerializeField] private TextMeshProUGUI _bodyText;
     [SerializeField] private UI_NoticeTag _tag;
     [SerializeField] private GameObject _dateObject;
 
@@ -24,6 +27,8 @@ public class UI_NoticeDetailPopup : MonoBehaviour
         gameObject.SetActive(true);
         _subjectText.text = notice.Title;
         _tag.Set(notice.Type);
+        // 본문을 표시하고 비어 있으면 플레이스홀더를 보인다.
+        _bodyText.text = string.IsNullOrWhiteSpace(notice.Description) ? BodyPlaceholder : notice.Description;
         _dateObject.SetActive(false);
     }
 

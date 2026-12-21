@@ -444,6 +444,7 @@ MonoBehaviour:
   _closeButton: {fileID: 5168368370810567676}
   _listButton: {fileID: 807224527055634364}
   _subjectText: {fileID: 5720541459329917365}
+  _bodyText: {fileID: 2036703747627026875}
   _tag: {fileID: -1418895423244795552}
   _dateObject: {fileID: 2498059131653934732}
 --- !u!1 &1664275038877837392
@@ -1923,7 +1924,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uACF5\uC9C0 \uB0B4\uC6A9"
+  m_text: "\uACF5\uC9C0\uC0AC\uD56D"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 08636422785ee87429361c13dc9e51f3, type: 2}
   m_sharedMaterial: {fileID: 5651852623648656611, guid: 08636422785ee87429361c13dc9e51f3, type: 2}

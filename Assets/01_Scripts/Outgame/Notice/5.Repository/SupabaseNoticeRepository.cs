@@ -25,7 +25,9 @@ public sealed class SupabaseNoticeRepository : INoticeRepository
                 Debug.LogWarning($"공지 {dto.Id}의 제목이 없어 빈 제목으로 표시한다.");
                 title = "";
             }
-            notices.Add(new Notice(dto.Id, title, type));
+            // 본문이 없으면 빈 문자열로 둔다.
+            string description = dto.Description ?? "";
+            notices.Add(new Notice(dto.Id, title, type, description));
         }
         // 식별자 오름차순으로 정렬한다.
         notices.Sort((left, right) => left.Id.CompareTo(right.Id));

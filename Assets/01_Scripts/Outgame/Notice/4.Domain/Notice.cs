@@ -6,10 +6,11 @@ public readonly struct Notice : IEquatable<Notice>
     public long Id { get; }
     public string Title { get; }
     public NoticeType Type { get; }
+    public string Description { get; }
 
-    public Notice(long id, string title, NoticeType type)
+    public Notice(long id, string title, NoticeType type, string description)
     {
-        // 제목과 종류가 유효한지 확인한다.
+        // 제목, 종류, 본문이 유효한지 확인한다.
         if (title == null)
         {
             throw new ArgumentNullException(nameof(title));
@@ -18,15 +19,20 @@ public readonly struct Notice : IEquatable<Notice>
         {
             throw new ArgumentOutOfRangeException(nameof(type));
         }
+        if (description == null)
+        {
+            throw new ArgumentNullException(nameof(description));
+        }
         Id = id;
         Title = title;
         Type = type;
+        Description = description;
     }
 
     public bool Equals(Notice other)
     {
-        // 식별자, 제목, 종류가 모두 같으면 같은 공지다.
-        return Id == other.Id && Title == other.Title && Type == other.Type;
+        // 식별자, 제목, 종류, 본문이 모두 같으면 같은 공지다.
+        return Id == other.Id && Title == other.Title && Type == other.Type && Description == other.Description;
     }
 
     public override bool Equals(object obj)
@@ -37,8 +43,8 @@ public readonly struct Notice : IEquatable<Notice>
 
     public override int GetHashCode()
     {
-        // 비교에 쓰는 세 값으로 해시를 만든다.
-        return HashCode.Combine(Id, Title, Type);
+        // 비교에 쓰는 네 값으로 해시를 만든다.
+        return HashCode.Combine(Id, Title, Type, Description);
     }
 
     public static bool operator ==(Notice left, Notice right)
