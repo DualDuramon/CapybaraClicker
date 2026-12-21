@@ -382,7 +382,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 49c2bcc268aa2284e9755867dbc85ba5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AttendanceManager
-  _rewardTableUrl: http://127.0.0.1:8000/table/attendance_reward
   _fallbackRewardTable: {fileID: 11400000, guid: e0fb57666593f134d9f3776ab08069d7, type: 2}
 --- !u!1 &205901994
 GameObject:

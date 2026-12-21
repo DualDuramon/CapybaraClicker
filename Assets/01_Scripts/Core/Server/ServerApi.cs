@@ -7,6 +7,7 @@ using UnityEngine.Networking;
 public static class ServerAPI
 {
     private const string BaseUrl = "http://127.0.0.1:8000";
+    //private const string BaseUrl = "https://time.google.com";
 
     // 유니테스크
     // 클래스 대신 구조체를 씀으로써 매번 힙 할당 X
